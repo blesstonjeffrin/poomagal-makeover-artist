@@ -1,0 +1,8 @@
+{
+  "name": "Poomagal Ornaments",
+  "description": "Curated fine jewellery, bridal ornaments, and traditional Indian collections storefront in Coimbatore, Tamil Nadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
