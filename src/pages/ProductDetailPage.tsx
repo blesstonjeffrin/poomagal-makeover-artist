@@ -1,27 +1,29 @@
 import React, {useEffect, useState} from 'react';
 import {Link, useNavigate, useParams} from 'react-router-dom';
 import {ArrowLeft, Heart, Minus, Plus, Star, ZoomIn} from 'lucide-react';
-import {PRODUCTS} from '../data/siteData';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
 import {useStore} from '../context/StoreContext';
 import {ProductMedia} from '../components/ProductMedia';
-import {ImageWithFallback} from '../components/ImageWithFallback';
 import {ProductCard} from '../components/ProductCard';
 import {AddToCartButton} from '../components/AddToCartButton';
 
 export const ProductDetailPage: React.FC = () => {
   const {slug} = useParams<{slug: string}>();
   const navigate = useNavigate();
-  const {addToCart, toggleWishlist, isWishlisted} = useStore();
+  const {products, addToCart, toggleWishlist, isWishlisted} = useStore();
 
-  const product = PRODUCTS.find((p) => p.slug === slug) ?? PRODUCTS[0];
+  const product = products.find((p) => p.slug === slug) ?? products[0];
 
   usePageMeta(
-    `${product.name} | Poomagal Ornaments`,
-    `${product.description} Shop handcrafted ornaments at Poomagal Ornaments, Coimbatore.`
+    `${product.name} | VILVAH BRIDAL JEWELLERY | SALEM`,
+    `${product.description} Shop bridal and traditional imitation jewellery at VILVAH BRIDAL JEWELLERY, Salem, Tamil Nadu.`
   );
 
-  const [activeView, setActiveView] = useState<'primary' | 'secondary'>('primary');
+  const productImages = Array.from(
+    new Set([...(product.images ?? []), product.image, product.secondaryImage].filter(Boolean))
+  );
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id ?? ''
   );
@@ -32,7 +34,7 @@ export const ProductDetailPage: React.FC = () => {
   const [heartPulse, setHeartPulse] = useState(false);
 
   useEffect(() => {
-    setActiveView('primary');
+    setActiveImageIdx(0);
     setSelectedVariantId(product.variants[0]?.id ?? '');
     setQuantity(1);
     setIsZoomed(false);
@@ -43,15 +45,21 @@ export const ProductDetailPage: React.FC = () => {
     product.variants.find((v) => v.id === selectedVariantId) ??
     product.variants[0];
   const finalPrice = product.price + (activeVariant?.priceDelta ?? 0);
+  const hasDiscount =
+    typeof product.originalPrice === 'number' &&
+    product.originalPrice > product.price;
+  const finalOriginalPrice = hasDiscount
+    ? (product.originalPrice as number) + (activeVariant?.priceDelta ?? 0)
+    : undefined;
   const wishlisted = isWishlisted(product.id);
 
-  const relatedProducts = PRODUCTS.filter(
+  const relatedProducts = products.filter(
     (p) => p.id !== product.id && (p.category === product.category || p.craftStyle === product.craftStyle)
-  ).slice(0, 3);
+  ).slice(0, 4);
   const fallbackRelated =
-    relatedProducts.length >= 3
+    relatedProducts.length >= 4
       ? relatedProducts
-      : PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+      : products.filter((p) => p.id !== product.id).slice(0, 4);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isZoomed) return;
@@ -102,19 +110,11 @@ export const ProductDetailPage: React.FC = () => {
                 }}
                 className="w-full h-full transition-transform duration-200"
               >
-                {activeView === 'primary' ? (
-                  <ProductMedia
-                    image={product.image}
-                    name={product.name}
-                    imageFocus={product.imageFocus}
-                  />
-                ) : (
-                  <ImageWithFallback
-                    src={product.secondaryImage}
-                    alt={`${product.name} alternate ornament view`}
-                    className="w-full h-full object-cover object-center"
-                  />
-                )}
+                <ProductMedia
+                  image={productImages[activeImageIdx] ?? product.image}
+                  name={`${product.name} view ${activeImageIdx + 1}`}
+                  imageFocus={product.imageFocus}
+                />
               </div>
               <span className="absolute bottom-3 right-3 bg-[#FFFFFF]/95 border border-[#D4AF72]/40 px-3 py-1.5 text-[11px] font-medium text-[#064E3B] inline-flex items-center gap-1.5 pointer-events-none">
                 <ZoomIn className="w-3.5 h-3.5 text-[#D4AF72]" />
@@ -123,41 +123,26 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-4 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveView('primary');
-                  setIsZoomed(false);
-                }}
-                className={`aspect-square border overflow-hidden bg-[#FFFFFF] ${
-                  activeView === 'primary'
-                    ? 'border-[#064E3B]'
-                    : 'border-[#D4AF72]/30 opacity-75 hover:opacity-100'
-                }`}
-              >
-                <ProductMedia
-                  image={product.image}
-                  name={`${product.name} detail view`}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveView('secondary');
-                  setIsZoomed(false);
-                }}
-                className={`aspect-square border overflow-hidden bg-[#FFFFFF] ${
-                  activeView === 'secondary'
-                    ? 'border-[#064E3B]'
-                    : 'border-[#D4AF72]/30 opacity-75 hover:opacity-100'
-                }`}
-              >
-                <ImageWithFallback
-                  src={product.secondaryImage}
-                  alt={`${product.name} alternate ornament angle`}
-                  className="w-full h-full object-cover object-center"
-                />
-              </button>
+              {productImages.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveImageIdx(idx);
+                    setIsZoomed(false);
+                  }}
+                  className={`aspect-square border overflow-hidden bg-[#FFFFFF] ${
+                    activeImageIdx === idx
+                      ? 'border-[#064E3B] ring-1 ring-[#064E3B]'
+                      : 'border-[#D4AF72]/30 opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <ProductMedia
+                    image={imgUrl}
+                    name={`${product.name} photo ${idx + 1}`}
+                  />
+                </button>
+              ))}
             </div>
           </div>
 
@@ -194,12 +179,12 @@ export const ProductDetailPage: React.FC = () => {
                 <span className="text-2xl font-semibold tabular-nums text-[#242424]">
                   {formatINR(finalPrice)}
                 </span>
-                {product.originalPrice && (
+                {finalOriginalPrice && (
                   <span className="text-sm text-[#242424]/55 line-through tabular-nums">
-                    {formatINR(product.originalPrice)}
+                    {formatINR(finalOriginalPrice)}
                   </span>
                 )}
-                {product.discountLabel && (
+                {product.discountLabel && hasDiscount && (
                   <span className="text-xs font-medium text-[#0B6B50]">
                     ({product.discountLabel})
                   </span>
@@ -357,9 +342,9 @@ export const ProductDetailPage: React.FC = () => {
           <h2 className="font-serif text-3xl text-[#FFFFFF]">
             Complete Your Ornament Collection
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-[#242424]">
-            {fallbackRelated.map((rel) => (
-              <ProductCard key={rel.id} product={rel} />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 text-[#242424]">
+            {fallbackRelated.map((rel, idx) => (
+              <ProductCard key={rel.id} product={rel} staggerIndex={idx} />
             ))}
           </div>
         </div>

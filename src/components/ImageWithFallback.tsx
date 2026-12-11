@@ -27,7 +27,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
       >
         <Sparkles className="w-6 h-6 text-[#D4AF72] mb-2" strokeWidth={1.5} />
         <span className="font-serif text-lg tracking-wide text-[#242424]">
-          {fallbackTitle ?? 'Poomagal Ornaments'}
+          {fallbackTitle ?? 'VILVAH BRIDAL JEWELLERY'}
         </span>
       </div>
     );

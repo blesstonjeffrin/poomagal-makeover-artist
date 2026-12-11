@@ -19,6 +19,7 @@
     background-color: #064E3B;
     color: #FAF8F2;
     scroll-behavior: smooth;
+    scroll-padding-top: 72px;
   }
 
   h1, h2, h3, h4, .font-editorial {
@@ -120,6 +121,40 @@
 
 .animate-fade-up-soft {
   animation: fade-up-soft 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Enterprise Admin Dashboard UI Shell */
+.admin-shell {
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  color: #25251F;
+  background-color: #FAF8F2;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.admin-shell .font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+@keyframes admin-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-admin-in {
+  animation: admin-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

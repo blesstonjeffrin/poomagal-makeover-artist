@@ -3,7 +3,6 @@ import {Link} from 'react-router-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {Gift, Minus, Plus, ShoppingBag, Trash2, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
-import {PRODUCTS} from '../data/siteData';
 import {formatINR} from '../hooks/usePageMeta';
 import {ProductMedia} from './ProductMedia';
 import {AddToCartButton} from './AddToCartButton';
@@ -12,6 +11,7 @@ const GIFT_THRESHOLD = 3500;
 
 export const CartDrawer: React.FC = () => {
   const {
+    products,
     cart,
     cartCount,
     subtotal,
@@ -25,7 +25,7 @@ export const CartDrawer: React.FC = () => {
   const remainingForGift = Math.max(0, GIFT_THRESHOLD - subtotal);
   const progressPct = Math.min(100, Math.round((subtotal / GIFT_THRESHOLD) * 100));
 
-  const quickSuggest = PRODUCTS.filter(
+  const quickSuggest = products.filter(
     (p) => p.inStock && !cart.some((c) => c.productId === p.id)
   ).slice(0, 2);
 
@@ -55,7 +55,7 @@ export const CartDrawer: React.FC = () => {
                   Your Shopping Bag
                 </h2>
                 <p className="text-xs text-[#242424]/70 tabular-nums">
-                  {cartCount} {cartCount === 1 ? 'piece' : 'pieces'} · Poomagal Ornaments
+                  {cartCount} {cartCount === 1 ? 'piece' : 'pieces'} · VILVAH BRIDAL JEWELLERY
                 </p>
               </div>
               <button
@@ -189,9 +189,16 @@ export const CartDrawer: React.FC = () => {
                             </button>
                           </div>
 
-                          <span className="text-sm font-medium tabular-nums text-[#242424]">
-                            {formatINR(item.price * item.quantity)}
-                          </span>
+                          <div className="text-right">
+                            <span className="text-sm font-medium tabular-nums text-[#242424] block">
+                              {formatINR(item.price * item.quantity)}
+                            </span>
+                            {item.originalPrice && item.originalPrice > item.price && (
+                              <span className="text-[11px] tabular-nums text-[#242424]/55 line-through block">
+                                {formatINR(item.originalPrice * item.quantity)}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </li>
@@ -250,7 +257,7 @@ export const CartDrawer: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-xs text-[#242424]/70">
-                  Apply promo codes POOMAGAL10 or BRIDAL15 inside the full bag view.
+                  Apply promo codes VILVAH10 or BRIDAL15 inside the full bag view.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <Link

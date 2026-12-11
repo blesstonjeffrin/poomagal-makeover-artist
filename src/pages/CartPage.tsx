@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowLeft, Minus, Plus, Tag, Trash2, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
@@ -7,8 +7,8 @@ import {ProductMedia} from '../components/ProductMedia';
 
 export const CartPage: React.FC = () => {
   usePageMeta(
-    'Shopping Bag | Poomagal Ornaments',
-    'Review your selected ornaments, apply coupon codes, and proceed to checkout at Poomagal Ornaments.'
+    'Shopping Bag | VILVAH BRIDAL JEWELLERY | SALEM',
+    'Review your selected bridal and traditional jewellery, apply coupon codes, and proceed to checkout at VILVAH BRIDAL JEWELLERY, Salem.'
   );
 
   const {
@@ -22,7 +22,12 @@ export const CartPage: React.FC = () => {
     removeFromCart,
     applyCoupon,
     removeCoupon,
+    validateCartWithServer,
   } = useStore();
+
+  useEffect(() => {
+    void validateCartWithServer();
+  }, [validateCartWithServer]);
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{
@@ -43,7 +48,7 @@ export const CartPage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D4AF72]/35 pb-6">
           <div>
-            <p className="text-xs text-[#D4AF72] font-medium">Poomagal Ornaments · Shopping Bag</p>
+            <p className="text-xs text-[#D4AF72] font-medium">VILVAH BRIDAL JEWELLERY | SALEM · Shopping Bag</p>
             <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF] mt-1">
               Shopping Bag
             </h1>
@@ -155,9 +160,16 @@ export const CartPage: React.FC = () => {
                         </button>
                       </div>
 
-                      <p className="text-base font-semibold tabular-nums text-[#242424]">
-                        {formatINR(item.price * item.quantity)}
-                      </p>
+                      <div className="text-right">
+                        <p className="text-base font-semibold tabular-nums text-[#242424]">
+                          {formatINR(item.price * item.quantity)}
+                        </p>
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <p className="text-xs tabular-nums text-[#242424]/55 line-through">
+                            {formatINR(item.originalPrice * item.quantity)}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -174,7 +186,7 @@ export const CartPage: React.FC = () => {
                   htmlFor="coupon-input"
                   className="block text-xs font-medium text-[#242424]"
                 >
-                  Promo Code (Try POOMAGAL10 or BRIDAL15)
+                  Promo Code (Try VILVAH10 or BRIDAL15)
                 </label>
                 <div className="flex gap-2">
                   <input

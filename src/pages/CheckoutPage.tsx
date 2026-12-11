@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {CheckCircle2, CreditCard, ShieldCheck, Smartphone, Sparkles, Truck} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
@@ -9,20 +9,32 @@ type DeliveryOption = 'courier' | 'pickup';
 
 export const CheckoutPage: React.FC = () => {
   usePageMeta(
-    'Checkout | Poomagal Ornaments',
-    'Complete your ornament order summary, delivery selection, and payment review at Poomagal Ornaments.'
+    'Checkout | VILVAH BRIDAL JEWELLERY | SALEM',
+    'Complete your jewellery order summary, delivery selection, and payment review at VILVAH BRIDAL JEWELLERY, Salem.'
   );
 
-  const {cart, subtotal, discountAmount, total, clearCart} = useStore();
+  const {
+    cart,
+    subtotal,
+    discountAmount,
+    total,
+    couponCode,
+    clearCart,
+    validateCartWithServer,
+    refreshCatalog,
+  } = useStore();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
-  const [city, setCity] = useState('Coimbatore');
-  const [pincode, setPincode] = useState('641002');
+  const [city, setCity] = useState('Salem');
+  const [stateName, setStateName] = useState('Tamil Nadu');
+  const [pincode, setPincode] = useState('636001');
+  const [instructions, setInstructions] = useState('');
   const [deliveryOption, setDeliveryOption] = useState<DeliveryOption>('courier');
   const [paymentMethod, setPaymentMethod] = useState<PaymentConcept>('upi');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [demoSubmitted, setDemoSubmitted] = useState<{
     orderRef: string;
@@ -30,29 +42,81 @@ export const CheckoutPage: React.FC = () => {
     snapshotCount: number;
   } | null>(null);
 
+  useEffect(() => {
+    void validateCartWithServer();
+  }, [validateCartWithServer]);
+
   const handleFillDemoCustomer = () => {
     setName('Ananya Ramesh (Sample)');
-    setPhone('+91 90000 00000');
+    setPhone('9629958833');
     setEmail('sample.client@example.com');
-    setAddress('24, Yamuna Enclave, Vadakovai, Thiruvengada Street');
-    setCity('Coimbatore');
-    setPincode('641002');
+    setAddress('Salem, Tamil Nadu');
+    setCity('Salem');
+    setStateName('Tamil Nadu');
+    setPincode('636001');
+    setInstructions('Call prior to delivery.');
     setError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !email.trim() || !address.trim()) {
       setError('Please complete all required customer and delivery fields.');
       return;
     }
     setError(null);
-    const snapshotTotal = total;
-    const snapshotCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-    const orderRef = `PM-ORN-${Math.floor(10000 + Math.random() * 90000)}`;
-    clearCart();
-    setDemoSubmitted({orderRef, snapshotTotal, snapshotCount});
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          items: cart.map((c) => ({
+            productId: c.productId,
+            variantId: c.variantId,
+            quantity: c.quantity,
+          })),
+          couponCode,
+          deliveryMethod: deliveryOption,
+          paymentMethod,
+          customer: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            address: address.trim(),
+            city: city.trim(),
+            state: stateName.trim(),
+            pincode: pincode.trim(),
+            instructions: instructions.trim(),
+          },
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        orderRef?: string;
+        total?: number;
+        itemCount?: number;
+      };
+      if (!res.ok || !data.ok) {
+        setError(data.error ?? 'Unable to verify checkout pricing. Please review your bag.');
+        await validateCartWithServer();
+        return;
+      }
+
+      clearCart();
+      await refreshCatalog();
+      setDemoSubmitted({
+        orderRef: data.orderRef ?? `PM-ORN-${Math.floor(10000 + Math.random() * 90000)}`,
+        snapshotTotal: data.total ?? total,
+        snapshotCount: data.itemCount ?? cart.reduce((sum, i) => sum + i.quantity, 0),
+      });
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    } catch {
+      setError('Network error while validating checkout totals. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (demoSubmitted) {
@@ -66,7 +130,7 @@ export const CheckoutPage: React.FC = () => {
                 Order Preview Confirmed · {demoSubmitted.orderRef}
               </p>
               <h1 className="font-serif text-3xl sm:text-4xl text-[#242424]">
-                Thank You for Shopping With Poomagal Ornaments
+                Thank You for Shopping With VILVAH BRIDAL JEWELLERY
               </h1>
             </div>
           </div>
@@ -90,7 +154,7 @@ export const CheckoutPage: React.FC = () => {
               <dt className="text-xs text-[#242424]/70">Delivery Option</dt>
               <dd className="text-[#242424] mt-0.5">
                 {deliveryOption === 'pickup'
-                  ? 'Vadakovai Showroom Pickup'
+                  ? 'Salem Showroom Pickup'
                   : 'Insured Courier Delivery'}
               </dd>
             </div>
@@ -124,7 +188,7 @@ export const CheckoutPage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="space-y-2 border-b border-[#D4AF72]/35 pb-6">
           <p className="text-xs text-[#D4AF72] font-medium">
-            Poomagal Ornaments · Checkout Preview
+            VILVAH BRIDAL JEWELLERY | SALEM · Checkout Preview
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF]">
             Checkout
@@ -228,7 +292,7 @@ export const CheckoutPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="chk-city" className="block text-xs text-[#242424]/75">
                       City
@@ -238,6 +302,18 @@ export const CheckoutPage: React.FC = () => {
                       type="text"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
+                      className="w-full h-11 px-3.5 bg-[#FAF8F2] border border-[#D4AF72]/35 text-sm text-[#242424] focus:border-[#064E3B] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="chk-state" className="block text-xs text-[#242424]/75">
+                      State
+                    </label>
+                    <input
+                      id="chk-state"
+                      type="text"
+                      value={stateName}
+                      onChange={(e) => setStateName(e.target.value)}
                       className="w-full h-11 px-3.5 bg-[#FAF8F2] border border-[#D4AF72]/35 text-sm text-[#242424] focus:border-[#064E3B] focus:outline-none"
                     />
                   </div>
@@ -253,6 +329,20 @@ export const CheckoutPage: React.FC = () => {
                       className="w-full h-11 px-3.5 bg-[#FAF8F2] border border-[#D4AF72]/35 text-sm text-[#242424] tabular-nums focus:border-[#064E3B] focus:outline-none"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="chk-instructions" className="block text-xs text-[#242424]/75">
+                    Delivery Instructions (Optional)
+                  </label>
+                  <input
+                    id="chk-instructions"
+                    type="text"
+                    value={instructions}
+                    onChange={(e) => setInstructions(e.target.value)}
+                    placeholder="Landmark, call before arrival, or gift wrap preference"
+                    className="w-full h-11 px-3.5 bg-[#FAF8F2] border border-[#D4AF72]/35 text-sm text-[#242424] focus:border-[#064E3B] focus:outline-none"
+                  />
                 </div>
               </div>
 
@@ -288,10 +378,10 @@ export const CheckoutPage: React.FC = () => {
                     }`}
                   >
                     <p className="text-xs font-semibold text-[#064E3B]">
-                      Vadakovai Showroom Pickup
+                      Salem Showroom Pickup
                     </p>
                     <p className="text-xs text-[#242424]/70 mt-1">
-                      Collect at Yamuna Enclave, Coimbatore
+                      Collect at VILVAH BRIDAL JEWELLERY, Salem, Tamil Nadu
                     </p>
                   </button>
                 </div>
@@ -359,9 +449,10 @@ export const CheckoutPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 bg-[#064E3B] text-[#FFFFFF] text-xs font-medium tracking-wide hover:bg-[#0B6B50] transition-colors"
+                disabled={submitting}
+                className="w-full py-3.5 px-6 bg-[#064E3B] text-[#FFFFFF] text-xs font-medium tracking-wide hover:bg-[#0B6B50] transition-colors disabled:opacity-70"
               >
-                Place Order Preview
+                {submitting ? 'Verifying Live Pricing...' : 'Place Order Preview'}
               </button>
             </div>
 
@@ -383,9 +474,16 @@ export const CheckoutPage: React.FC = () => {
                       </p>
                       <p className="text-[#242424]/65 truncate">{item.variantName}</p>
                     </div>
-                    <span className="tabular-nums font-medium text-[#242424] shrink-0">
-                      {formatINR(item.price * item.quantity)}
-                    </span>
+                    <div className="text-right shrink-0">
+                      <span className="tabular-nums font-medium text-[#242424] block">
+                        {formatINR(item.price * item.quantity)}
+                      </span>
+                      {item.originalPrice && item.originalPrice > item.price && (
+                        <span className="tabular-nums text-[10px] text-[#242424]/55 line-through block">
+                          {formatINR(item.originalPrice * item.quantity)}
+                        </span>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

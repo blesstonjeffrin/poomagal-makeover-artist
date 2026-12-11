@@ -17,8 +17,8 @@ const GALLERY_TABS: ('All' | GalleryCategory)[] = [
 
 export const GalleryPage: React.FC = () => {
   usePageMeta(
-    'Jewellery Lookbook & Heritage Gallery | Poomagal Ornaments Coimbatore',
-    'Browse bridal ornaments, temple gold bangles, traditional rings, harams, and ghungroo anklets curated by Poomagal Ornaments in Coimbatore.'
+    'Jewellery Lookbook & Heritage Gallery | VILVAH BRIDAL JEWELLERY | SALEM',
+    'Browse bridal ornaments, temple gold bangles, traditional rings, harams, and ghungroo anklets curated by VILVAH BRIDAL JEWELLERY in Salem, Tamil Nadu.'
   );
 
   const [activeTab, setActiveTab] = useState<'All' | GalleryCategory>('All');

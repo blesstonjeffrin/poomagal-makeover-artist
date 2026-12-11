@@ -1,27 +1,8 @@
-export type ProductCategory =
-  | 'Bangles'
-  | 'Rings'
-  | 'Earrings'
-  | 'Necklaces'
-  | 'Chains'
-  | 'Bracelets'
-  | 'Bridal Collection'
-  | 'Traditional Collection';
+export type ProductCategory = string;
 
-export type ShopCategoryTab =
-  | 'All Ornaments'
-  | ProductCategory
-  | 'Latest Arrivals';
+export type ShopCategoryTab = string;
 
-export type ProductCraftStyle =
-  | 'Jadau Kundan'
-  | 'Victorian Polki'
-  | 'Temple Gold'
-  | 'Chandbali'
-  | 'Jhumkas'
-  | 'Studs'
-  | 'Antique Kemp'
-  | 'Fashion Gold';
+export type ProductCraftStyle = string;
 
 export interface ProductVariant {
   id: string;
@@ -47,18 +28,40 @@ export interface ProductItem {
   ritualNote: string;
   price: number;
   originalPrice?: number;
+  discountPercent?: number;
   discountLabel?: string;
   tag?: string;
   image: string;
   secondaryImage: string;
+  images?: string[];
   imageFocus?: string;
   variants: ProductVariant[];
   specs?: ProductSpec[];
   rating?: number;
   reviewCount?: number;
+  stockQuantity?: number;
   inStock: boolean;
+  status?: 'active' | 'inactive';
   isNewArrival?: boolean;
   featured?: boolean;
+  updatedAt?: string;
+}
+
+export interface CategoryRecord {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  createdAt?: string;
+}
+
+export interface ProductUpdateLog {
+  id: string;
+  action: 'created' | 'updated' | 'deleted' | 'stock' | 'category';
+  title: string;
+  details: string;
+  timestamp: string;
 }
 
 export interface CartItem {
@@ -66,11 +69,261 @@ export interface CartItem {
   slug: string;
   name: string;
   price: number;
+  originalPrice?: number;
+  discountPercent?: number;
   image: string;
   variantId: string;
   variantName: string;
   swatchHex: string;
   quantity: number;
+}
+
+export type OrderStatus =
+  | 'New Order'
+  | 'Confirmed'
+  | 'Processing'
+  | 'Packed'
+  | 'Shipped'
+  | 'Out for Delivery'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Return Requested'
+  | 'Returned'
+  | 'Refunded';
+
+export type PaymentMethodCode = 'upi' | 'card' | 'cod' | 'cash' | 'online';
+
+export type PaymentStatus =
+  | 'Paid'
+  | 'Pending'
+  | 'Failed'
+  | 'Refunded'
+  | 'Partially Refunded';
+
+export interface OrderItemSnapshot {
+  productId: string;
+  productName: string;
+  productImage: string;
+  category: string;
+  variantName?: string;
+  quantity: number;
+  originalUnitPrice: number;
+  discountAppliedPerUnit: number;
+  finalUnitPrice: number;
+  subtotal: number;
+}
+
+export interface OrderCustomerInfo {
+  fullName: string;
+  phone: string;
+  email: string;
+}
+
+export interface OrderDeliveryInfo {
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  instructions?: string;
+  method: 'courier' | 'pickup';
+}
+
+export interface OrderPaymentInfo {
+  method: PaymentMethodCode;
+  methodLabel: string;
+  status: PaymentStatus;
+  transactionId: string | null;
+  amountPaid: number;
+  refundAmount: number;
+  verifiedAt: string | null;
+}
+
+export interface OrderSummaryInfo {
+  totalOriginalAmount: number;
+  totalProductAmount: number;
+  productDiscountAmount: number;
+  couponCode: string | null;
+  couponDiscountAmount: number;
+  totalDiscount: number;
+  shippingCharges: number;
+  taxAmount: number;
+  finalOrderAmount: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  isDemo?: boolean;
+  createdAt: string;
+  updatedAt: string;
+  orderStatus: OrderStatus;
+  customer: OrderCustomerInfo;
+  delivery: OrderDeliveryInfo;
+  items: OrderItemSnapshot[];
+  payment: OrderPaymentInfo;
+  summary: OrderSummaryInfo;
+}
+
+export interface OrderStatusHistoryRecord {
+  id: string;
+  orderId: string;
+  previousStatus: OrderStatus | null;
+  newStatus: OrderStatus;
+  updatedAt: string;
+  note?: string;
+}
+
+export interface PaymentTransactionRecord {
+  id: string;
+  isDemo?: boolean;
+  orderId: string;
+  transactionRef: string;
+  method: PaymentMethodCode;
+  status: 'Paid' | 'Pending' | 'Failed';
+  amount: number;
+  createdAt: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  isDemo?: boolean;
+  orderId: string;
+  transactionRef: string;
+  amount: number;
+  reason: string;
+  processedAt: string;
+}
+
+export interface OrderOverviewCounts {
+  totalOrders: number;
+  newOrders: number;
+  pendingOrders: number;
+  confirmedOrders: number;
+  shippedOrders: number;
+  deliveredOrders: number;
+  cancelledOrders: number;
+  returnedOrders: number;
+}
+
+export type AnalyticsDatePreset =
+  | 'today'
+  | 'yesterday'
+  | 'last7'
+  | 'last30'
+  | 'thisMonth'
+  | 'prevMonth'
+  | 'last3Months'
+  | 'last6Months'
+  | 'last12Months'
+  | 'thisYear'
+  | 'prevYear'
+  | 'custom';
+
+export interface SalesAnalyticsBucket {
+  key: string;
+  label: string;
+  orders: number;
+  productsSold: number;
+  grossSales: number;
+  discounts: number;
+  collectedSales: number;
+  refunds: number;
+  netRevenue: number;
+}
+
+export interface BestSellingProductStat {
+  productId: string;
+  productName: string;
+  productImage: string;
+  category: string;
+  quantitySold: number;
+  totalSalesAmount: number;
+  totalDiscounts: number;
+}
+
+export interface SalesTransactionRow {
+  orderId: string;
+  orderDate: string;
+  customerName: string;
+  paymentMethod: PaymentMethodCode;
+  paymentMethodLabel: string;
+  paymentStatus: PaymentStatus;
+  grossAmount: number;
+  discount: number;
+  refund: number;
+  netAmount: number;
+}
+
+export interface SalesAnalyticsResponse {
+  isDemo?: boolean;
+  timezone: string;
+  preset: AnalyticsDatePreset;
+  startDate: string;
+  endDate: string;
+  overview: {
+    totalRevenue: number;
+    grossSales: number;
+    totalOrders: number;
+    paidOrders: number;
+    totalProductsSold: number;
+    averageOrderValue: number;
+    totalDiscountsGiven: number;
+    totalRefunds: number;
+    netRevenue: number;
+  };
+  comparison?: {
+    previousStartDate: string;
+    previousEndDate: string;
+    previousNetRevenue: number;
+    previousOrders: number;
+    netRevenueChangePct: number | null;
+    ordersChangePct: number | null;
+  } | null;
+  dailySeries: SalesAnalyticsBucket[];
+  monthlySeries: SalesAnalyticsBucket[];
+  yearlySeries: SalesAnalyticsBucket[];
+  past12Months: SalesAnalyticsBucket[];
+  paymentMethodBreakdown: {
+    method: PaymentMethodCode;
+    label: string;
+    orderCount: number;
+    collectedAmount: number;
+    refundAmount: number;
+    netAmount: number;
+  }[];
+  bestSellingProducts: BestSellingProductStat[];
+  transactions: SalesTransactionRow[];
+}
+
+export type ReportType = 'receipt' | 'daily' | 'monthly' | 'yearly' | 'custom';
+
+export interface StructuredReportTransactionRow extends SalesTransactionRow {
+  orderAmount: number;
+  collectedAmount: number;
+  outstandingAmount: number;
+}
+
+export interface StructuredReportResponse {
+  isDemo?: boolean;
+  reportType: 'daily' | 'monthly' | 'yearly' | 'custom';
+  periodTitle: string;
+  fileKey: string;
+  generatedAt: string;
+  timezone: string;
+  startDate: string;
+  endDate: string;
+  overview: SalesAnalyticsResponse['overview'] & {
+    averageMonthlyRevenue: number;
+    highestRevenueMonth: {
+      label: string;
+      netRevenue: number;
+      orders: number;
+    } | null;
+  };
+  dailyBreakdown: SalesAnalyticsBucket[];
+  monthlyBreakdown: SalesAnalyticsBucket[];
+  paymentMethodBreakdown: SalesAnalyticsResponse['paymentMethodBreakdown'];
+  bestSellingProducts: BestSellingProductStat[];
+  transactions: StructuredReportTransactionRow[];
 }
 
 export type GalleryCategory =

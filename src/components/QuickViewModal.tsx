@@ -87,11 +87,14 @@ export const QuickViewModal: React.FC = () => {
                   <span className="text-lg font-semibold tabular-nums text-[#242424]">
                     {formatINR(activePrice)}
                   </span>
-                  {quickViewProduct.originalPrice && (
-                    <span className="text-sm text-[#242424]/60 line-through tabular-nums">
-                      {formatINR(quickViewProduct.originalPrice)}
-                    </span>
-                  )}
+                  {quickViewProduct.originalPrice &&
+                    quickViewProduct.originalPrice > quickViewProduct.price && (
+                      <span className="text-sm text-[#242424]/60 line-through tabular-nums">
+                        {formatINR(
+                          quickViewProduct.originalPrice + (activeVariant?.priceDelta ?? 0)
+                        )}
+                      </span>
+                    )}
                 </div>
 
                 <p className="text-sm text-[#242424]/75 leading-relaxed mt-4">

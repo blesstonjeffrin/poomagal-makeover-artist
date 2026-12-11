@@ -4,8 +4,6 @@ import {Heart, SlidersHorizontal, X} from 'lucide-react';
 import {
   ALL_CRAFT_STYLES,
   ASSETS,
-  PRODUCTS,
-  SHOP_CATEGORY_TABS,
 } from '../data/siteData';
 import {ProductCraftStyle, ShopCategoryTab} from '../types';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
@@ -34,21 +32,26 @@ const SHOP_VISUAL_QUICKLINKS: {
 
 type SortOption = 'featured' | 'newest' | 'price-asc' | 'price-desc' | 'name-asc';
 
-function resolveCategoryTab(raw: string | null): ShopCategoryTab {
-  if (raw && SHOP_CATEGORY_TABS.includes(raw as ShopCategoryTab)) {
-    return raw as ShopCategoryTab;
+function resolveCategoryTab(raw: string | null, tabs: ShopCategoryTab[]): ShopCategoryTab {
+  if (raw && tabs.includes(raw)) {
+    return raw;
   }
   return 'All Ornaments';
 }
 
 export const ShopPage: React.FC = () => {
   usePageMeta(
-    'Shop Ornaments & Jewellery | Poomagal Ornaments',
-    'Browse handcrafted gold bangles, traditional rings, earrings, necklaces, chains, bracelets, anklets, and bridal ornaments at Poomagal Ornaments.'
+    'Shop All Jewellery | VILVAH BRIDAL JEWELLERY | SALEM',
+    'Browse bridal imitation jewellery, gold bangles, traditional rings, earrings, necklaces, chains, bracelets, and anklets at VILVAH BRIDAL JEWELLERY, Salem.'
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const {wishlistIds} = useStore();
+  const {products, categoryTabs, wishlistIds} = useStore();
+
+  const priceCeiling = useMemo(
+    () => Math.max(18000, ...products.map((p) => p.price)),
+    [products]
+  );
 
   const paramCat = searchParams.get('category');
   const paramCraft = searchParams.get('craft');
@@ -56,7 +59,9 @@ export const ShopPage: React.FC = () => {
   const paramSort = searchParams.get('sort');
 
   const [category, setCategory] = useState<ShopCategoryTab>(
-    paramSort === 'newest' && !paramCat ? 'Latest Arrivals' : resolveCategoryTab(paramCat)
+    paramSort === 'newest' && !paramCat
+      ? 'Latest Arrivals'
+      : resolveCategoryTab(paramCat, categoryTabs)
   );
   const [selectedCrafts, setSelectedCrafts] = useState<ProductCraftStyle[]>(
     paramCraft && ALL_CRAFT_STYLES.includes(paramCraft as ProductCraftStyle)
@@ -65,7 +70,7 @@ export const ShopPage: React.FC = () => {
   );
   const [inStockOnly, setInStockOnly] = useState(false);
   const [outOfStockOnly, setOutOfStockOnly] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(18000);
+  const [maxPrice, setMaxPrice] = useState(priceCeiling);
   const [searchQuery, setSearchQuery] = useState(paramQuery);
   const [sortBy, setSortBy] = useState<SortOption>(
     paramSort === 'newest' ? 'newest' : 'featured'
@@ -76,11 +81,15 @@ export const ShopPage: React.FC = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
+    setMaxPrice((prev) => (prev < priceCeiling && prev === 18000 ? priceCeiling : Math.min(prev, priceCeiling) || priceCeiling));
+  }, [priceCeiling]);
+
+  useEffect(() => {
     const urlCat = searchParams.get('category');
     const urlSort = searchParams.get('sort');
 
-    if (urlCat && SHOP_CATEGORY_TABS.includes(urlCat as ShopCategoryTab)) {
-      setCategory(urlCat as ShopCategoryTab);
+    if (urlCat && categoryTabs.includes(urlCat)) {
+      setCategory(urlCat);
     } else if (urlSort === 'newest') {
       setCategory('Latest Arrivals');
     } else {
@@ -102,7 +111,7 @@ export const ShopPage: React.FC = () => {
     }
 
     setWishlistOnly(searchParams.get('wishlist') === '1');
-  }, [searchParams]);
+  }, [searchParams, categoryTabs]);
 
   const handleSelectCategory = (tab: ShopCategoryTab) => {
     setWishlistOnly(false);
@@ -125,17 +134,17 @@ export const ShopPage: React.FC = () => {
   };
 
   const inStockCount = useMemo(
-    () => PRODUCTS.filter((p) => p.inStock).length,
-    []
+    () => products.filter((p) => p.inStock).length,
+    [products]
   );
   const outOfStockCount = useMemo(
-    () => PRODUCTS.filter((p) => !p.inStock).length,
-    []
+    () => products.filter((p) => !p.inStock).length,
+    [products]
   );
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = PRODUCTS.filter((p) => {
+    const list = products.filter((p) => {
       if (category === 'Latest Arrivals') {
         if (!p.isNewArrival) return false;
       } else if (category !== 'All Ornaments' && p.category !== category) {
@@ -171,6 +180,7 @@ export const ShopPage: React.FC = () => {
     }
     return sorted;
   }, [
+    products,
     category,
     selectedCrafts,
     inStockOnly,
@@ -187,7 +197,7 @@ export const ShopPage: React.FC = () => {
     setSelectedCrafts([]);
     setInStockOnly(false);
     setOutOfStockOnly(false);
-    setMaxPrice(18000);
+    setMaxPrice(priceCeiling);
     setSearchQuery('');
     setSortBy('featured');
     setWishlistOnly(false);
@@ -249,7 +259,7 @@ export const ShopPage: React.FC = () => {
         <input
           type="range"
           min={800}
-          max={18000}
+          max={priceCeiling}
           step={250}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -258,7 +268,7 @@ export const ShopPage: React.FC = () => {
         />
         <div className="flex justify-between text-[11px] text-[#242424]/65 tabular-nums">
           <span>₹800</span>
-          <span>₹18,000</span>
+          <span>{formatINR(priceCeiling)}</span>
         </div>
       </div>
 
@@ -303,14 +313,14 @@ export const ShopPage: React.FC = () => {
 
   return (
     <div className="bg-[#064E3B] text-[#FAF8F2] min-h-screen py-10 lg:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Promo Notice */}
         <div className="bg-[#033D2E] text-[#FAF8F2] px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border border-[#D4AF72]/40">
           <p className="text-[#D4AF72] font-medium">
-            Poomagal Ornaments · Bridal, Traditional &amp; Fine Jewellery Storefront
+            VILVAH BRIDAL JEWELLERY | SALEM · The Biggest Bridal Imitation Jewellery Showroom in Salem
           </p>
           <p>
-            Apply welcome codes <span className="text-[#FFFFFF] font-semibold">POOMAGAL10</span> or{' '}
+            Apply welcome codes <span className="text-[#FFFFFF] font-semibold">VILVAH10</span> or{' '}
             <span className="text-[#FFFFFF] font-semibold">BRIDAL15</span> in your bag
           </p>
         </div>
@@ -328,7 +338,7 @@ export const ShopPage: React.FC = () => {
             {wishlistOnly
               ? 'Your Saved Ornaments'
               : category === 'All Ornaments'
-                ? 'Poomagal Ornaments Collection'
+                ? 'VILVAH BRIDAL JEWELLERY'
                 : category}
           </h1>
           <p className="text-sm text-[#FAF8F2]/85 leading-relaxed">
@@ -387,7 +397,7 @@ export const ShopPage: React.FC = () => {
 
         {/* Category Filter Strip */}
         <div className="flex items-center gap-2 overflow-x-auto pb-3 border-b border-[#D4AF72]/30 no-scrollbar">
-          {SHOP_CATEGORY_TABS.map((cat) => {
+          {categoryTabs.map((cat) => {
             const active = category === cat;
             return (
               <button
@@ -400,7 +410,7 @@ export const ShopPage: React.FC = () => {
                     : 'bg-[#033D2E] border border-[#D4AF72]/35 text-[#FAF8F2] hover:bg-[#0B6B50]'
                 }`}
               >
-                {cat === 'All Ornaments' ? `All Ornaments (${PRODUCTS.length})` : cat}
+                {cat === 'All Ornaments' ? `All Ornaments (${products.length})` : cat}
               </button>
             );
           })}
@@ -478,9 +488,9 @@ export const ShopPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                {filteredProducts.map((product, idx) => (
+                  <ProductCard key={product.id} product={product} staggerIndex={idx} />
                 ))}
               </div>
             )}

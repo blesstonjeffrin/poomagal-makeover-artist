@@ -3,12 +3,11 @@ import {Link} from 'react-router-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowRight, Search, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
-import {PRODUCTS, SHOP_CATEGORY_TABS} from '../data/siteData';
 import {formatINR} from '../hooks/usePageMeta';
 import {ProductMedia} from './ProductMedia';
 
 export const SearchOverlay: React.FC = () => {
-  const {isSearchOpen, setSearchOpen} = useStore();
+  const {products, categoryTabs, isSearchOpen, setSearchOpen} = useStore();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -24,23 +23,23 @@ export const SearchOverlay: React.FC = () => {
     const q = query.trim().toLowerCase();
     if (!q) {
       return {
-        matchedProducts: PRODUCTS.slice(0, 6),
-        matchedCategories: SHOP_CATEGORY_TABS.filter((c) => c !== 'All Ornaments'),
+        matchedProducts: products.slice(0, 6),
+        matchedCategories: categoryTabs.filter((c) => c !== 'All Ornaments'),
       };
     }
     return {
-      matchedProducts: PRODUCTS.filter(
+      matchedProducts: products.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
           p.craftStyle.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q)
       ),
-      matchedCategories: SHOP_CATEGORY_TABS.filter(
+      matchedCategories: categoryTabs.filter(
         (c) => c !== 'All Ornaments' && c.toLowerCase().includes(q)
       ),
     };
-  }, [query]);
+  }, [products, categoryTabs, query]);
 
   return (
     <AnimatePresence>
@@ -106,10 +105,11 @@ export const SearchOverlay: React.FC = () => {
                         onClick={() => setSearchOpen(false)}
                         className="flex items-center gap-3 p-2.5 border border-[#D4AF72]/30 bg-[#FAF8F2] hover:border-[#064E3B] transition-colors"
                       >
-                        <div className="w-12 h-12 shrink-0 overflow-hidden bg-[#FFFFFF] border border-[#D4AF72]/25">
+                        <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden bg-[#FFFFFF] border border-[#D4AF72]/25 p-1 flex items-center justify-center">
                           <ProductMedia
                             image={product.image}
                             name={product.name}
+                            className="w-full h-full object-contain"
                           />
                         </div>
                         <div className="min-w-0">

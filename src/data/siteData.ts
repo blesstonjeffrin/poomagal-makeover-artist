@@ -30,41 +30,16 @@ export const ASSETS = {
 } as const;
 
 export const BUSINESS_INFO = {
-  brandName: 'Poomagal Ornaments',
-  shortName: 'Poomagal',
-  googleProfileName: 'Poomagal Ornaments — Fine Jewellery & Bridal Ornaments, Coimbatore',
-  addressLine1: 'Second Floor, Yamuna Enclave, Vadakovai',
-  addressLine2: 'Thiruvengada Street, Near Central Theatre',
-  cityStatePin: 'Coimbatore, Tamil Nadu 641002',
-  fullAddress:
-    'Second Floor, Yamuna Enclave, Vadakovai, Thiruvengada Street, Near Central Theatre, Coimbatore, Tamil Nadu 641002',
-  phoneDisplay: '+91 90253 23679',
-  phoneHref: 'tel:+919025323679',
-  whatsappHref:
-    'https://wa.me/919025323679?text=Hello%20Poomagal%20Ornaments%2C%20I%20would%20like%20to%20inquire%20about%20your%20jewellery%20and%20bridal%20ornament%20collections.',
-  emailPlaceholder: 'concierge@poomagalornaments.example',
-  hoursPlaceholder: [
-    {day: 'Tuesday – Saturday', time: '10:00 AM – 7:30 PM (Showroom Hours)'},
-    {day: 'Sunday', time: '11:00 AM – 6:00 PM (Bridal Trousseau Previews)'},
-    {day: 'Monday', time: 'By Private Showroom Appointment'},
-  ],
-  socialLinks: [
-    {
-      label: 'Instagram',
-      handle: '@poomagalornaments (Configurable)',
-      href: '#instagram-placeholder',
-    },
-    {
-      label: 'Facebook',
-      handle: 'Poomagal Ornaments (Configurable)',
-      href: '#facebook-placeholder',
-    },
-    {
-      label: 'Google Business Profile',
-      handle: 'Poomagal Ornaments, Coimbatore',
-      href: 'https://www.google.com/maps/search/?api=1&query=Yamuna+Enclave+Vadakovai+Thiruvengada+Street+Coimbatore+641002',
-    },
-  ],
+  brandName: 'VILVAH BRIDAL JEWELLERY',
+  brandFullHeader: 'VILVAH BRIDAL JEWELLERY | SALEM',
+  shortName: 'VILVAH BRIDAL JEWELLERY',
+  locationLabel: 'Salem, Tamil Nadu, India',
+  tagline: 'The Biggest Bridal Imitation Jewellery Showroom in Salem, Tamil Nadu.',
+  videoCallLabel: 'Video Call Booking Available',
+  phoneDisplay: '9629958833',
+  phoneHref: 'tel:9629958833',
+  whatsappHref: 'https://wa.me/919629958833',
+  mapsHref: 'https://maps.app.goo.gl/ifQubu6ww9cs46v68?g_st=com.google.maps.preview.copy',
 };
 
 export interface RibbonCategoryItem {
@@ -82,7 +57,7 @@ export const CATEGORY_RIBBON: RibbonCategoryItem[] = [
   {label: 'Chains', to: '/shop?category=Chains', image: ASSETS.jewelleryRoyalPendant},
   {label: 'Bracelets', to: '/shop?category=Bracelets', image: ASSETS.jewelleryGoldBracelets},
   {label: 'Bridal Collection', to: '/shop?category=Bridal%20Collection', image: ASSETS.jewelleryBridalChoker},
-  {label: 'Traditional', to: '/shop?category=Traditional%20Collection', image: ASSETS.jewelleryTraditionalAnklets},
+  {label: 'Traditional', to: '/shop?category=Traditional%20Collection', image: ASSETS.jewelleryPolkiMaangtikka},
   {label: 'Latest Arrivals', to: '/shop?category=Latest%20Arrivals', image: ASSETS.jewelleryVictorianDrops},
 ];
 
@@ -1239,7 +1214,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: 'test-1',
     clientName: 'Kavya Subramanian',
     occasion: 'Muhurtham Bride (Verified Buyer)',
-    location: 'RS Puram, Coimbatore',
+    location: 'Salem, Tamil Nadu',
     collectionName: 'Bridal Collection',
     quote:
       'The Complete Muhurtham Trousseau matched my ivory Kanjivaram saree seamlessly. Every guest assumed the temple choker and long haram were heirloom solid gold.',
@@ -1248,7 +1223,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: 'test-2',
     clientName: 'Harini Venkatesh',
     occasion: 'Evening Reception',
-    location: 'Race Course, Coimbatore',
+    location: 'Fairlands, Salem',
     collectionName: 'Earrings & Bracelets',
     quote:
       'My Victorian Polki necklace and uncut Polki link bracelet felt remarkably lightweight through a five-hour reception—zero pinching and gorgeous shine in photographs.',
@@ -1257,7 +1232,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: 'test-3',
     clientName: 'Divya Krishnan',
     occasion: 'Festive & Family Wedding',
-    location: 'Peelamedu, Coimbatore',
+    location: 'Hasthampatti, Salem',
     collectionName: 'Bangles & Rings',
     quote:
       'The Temple Nakshi bangles and Vanki kemp ring arrived in plush velvet keepsake boxes. The matte gold finish looks refined and authentic in both daylight and evening lamps.',
@@ -1268,10 +1243,15 @@ export const SAMPLE_COUPONS: Record<
   string,
   {code: string; percent: number; label: string}
 > = {
+  VILVAH10: {
+    code: 'VILVAH10',
+    percent: 10,
+    label: '10% Welcome Jewellery Offer',
+  },
   POOMAGAL10: {
     code: 'POOMAGAL10',
     percent: 10,
-    label: '10% Welcome Ornaments Offer',
+    label: '10% Welcome Jewellery Offer',
   },
   BRIDAL15: {
     code: 'BRIDAL15',

@@ -1,0 +1,1711 @@
+{
+  "products": [
+    {
+      "id": "jwl-10",
+      "slug": "bridal-jadau-kundan-pearl-bangles",
+      "sku": "PM-BNG-401",
+      "name": "Bridal Jadau Kundan & Pearl Bangles (Pair)",
+      "category": "Bangles",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Handcrafted Peacock Kundan · Openable Screw-Clasp Kadas",
+      "description": "Pair of heirloom-inspired kundan kadas accented with carved peacock motifs, alternating ruby and emerald cabochons, and delicate seed-pearl borders.",
+      "ritualNote": "Available in standard 2-4, 2-6, and 2-8 wrist sizes with an openable screw-lock hinge.",
+      "price": 2800,
+      "originalPrice": 3250,
+      "discountLabel": "Save ₹450",
+      "tag": "Pair of 2",
+      "image": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-bg-24",
+          "name": "Size 2-4 (Small/Med)",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-bg-26",
+          "name": "Size 2-6 (Medium)",
+          "swatchHex": "#A67C47"
+        },
+        {
+          "id": "v-bg-28",
+          "name": "Size 2-8 (Large)",
+          "swatchHex": "#8A642B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Quantity",
+          "value": "Pair of 2 Broad Kadas"
+        },
+        {
+          "label": "Mechanism",
+          "value": "Screw-Lock Openable Hinge"
+        },
+        {
+          "label": "Stonework",
+          "value": "Kundan, Ruby & Emerald Kemp"
+        },
+        {
+          "label": "Packaging",
+          "value": "Velvet Bangle Case Included"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 41,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": true,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
+        "/src/assets/images/jewellery_temple_gold_bangles.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-20",
+      "slug": "temple-gold-nakshi-carved-bangles-set",
+      "sku": "PM-BNG-402",
+      "name": "22K Temple Gold Nakshi Bangles (Set of 4)",
+      "category": "Bangles",
+      "craftStyle": "Temple Gold",
+      "subtitle": "Carved Lakshmi & Mango Motifs · Antique Matte Gold Finish",
+      "description": "Set of four sculpted temple gold bangles featuring intricate Lakshmi, lotus, and paisley Nakshi relief work dotted with tiny ruby and emerald kemp accents.",
+      "ritualNote": "Stack all four together for a bold traditional wrist profile or pair alongside silk thread and glass bangles.",
+      "price": 3650,
+      "originalPrice": 4200,
+      "discountLabel": "Save ₹550",
+      "tag": "Set of 4",
+      "image": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-sb-24",
+          "name": "Size 2-4 (2.25 in)",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-sb-26",
+          "name": "Size 2-6 (2.37 in)",
+          "swatchHex": "#A67C47"
+        },
+        {
+          "id": "v-sb-28",
+          "name": "Size 2-8 (2.50 in)",
+          "swatchHex": "#8A642B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Quantity",
+          "value": "Set of 4 Matching Bangles"
+        },
+        {
+          "label": "Plating",
+          "value": "22K Antique Temple Matte Gold"
+        },
+        {
+          "label": "Motifs",
+          "value": "Lakshmi, Lotus & Mango Nakshi"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 34,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+        "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-19",
+      "slug": "bridal-hathphool-kundan-hand-harness-cuffs",
+      "sku": "PM-BNG-403",
+      "name": "Bridal Kundan Hathphool & Wrist Cuffs Set",
+      "category": "Bangles",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Hand Harness + Hinged Kundan Bangle Cuffs",
+      "description": "Exquisite bridal hand ornament set featuring pearl-laced chains linking an adjustable Kundan finger ring to sculpted gold-tone wrist cuffs and kadas.",
+      "ritualNote": "Smoothly rounded inner edges keep silk sarees snag-free during ceremonies.",
+      "price": 3400,
+      "originalPrice": 3950,
+      "discountLabel": "Save ₹550",
+      "tag": "Bridal Favorite",
+      "image": "/src/assets/images/jewellery_bridal_handpiece_1796380519524.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-hf-gold",
+          "name": "Ruby & Pearl Harness",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-hf-ivory",
+          "name": "Ivory Polki Edition",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Set Includes",
+          "value": "Hand Harness, Passa & Pair of Kadas"
+        },
+        {
+          "label": "Sizing",
+          "value": "Adjustable Ring & Clasp Links"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 25,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_bridal_handpiece_1796380519524.jpg",
+        "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-23",
+      "slug": "slender-pearl-edged-gold-kemp-bangles",
+      "sku": "PM-BNG-404",
+      "name": "Slender Pearl-Edged Kemp Gold Bangles",
+      "category": "Bangles",
+      "craftStyle": "Antique Kemp",
+      "subtitle": "Lightweight Daily & Festive Wrist Stack",
+      "description": "Delicate matte-gold bangles edged with micro seed pearls and alternating ruby cabochons designed for effortless festive layering.",
+      "ritualNote": "Ideal for family weddings, housewarmings, and pairing with heritage watches.",
+      "price": 2150,
+      "originalPrice": 2500,
+      "discountLabel": "Save ₹350",
+      "tag": "Lightweight",
+      "image": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-sl-24",
+          "name": "Size 2-4",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-sl-26",
+          "name": "Size 2-6",
+          "swatchHex": "#A67C47"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Quantity",
+          "value": "Pair of 2 Slender Bangles"
+        },
+        {
+          "label": "Finish",
+          "value": "Anti-Tarnish Matte Gold"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 19,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+        "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-24",
+      "slug": "heritage-kundan-lakshmi-statement-ring",
+      "sku": "PM-RNG-501",
+      "name": "Heritage Temple Kundan Statement Ring",
+      "category": "Rings",
+      "craftStyle": "Temple Gold",
+      "subtitle": "Adjustable Traditional Indian Cocktail & Bridal Ring",
+      "description": "Regal South Indian statement finger ring showcasing an intricate floral and temple medallion inlaid with uncut kundan stones, ruby kemp petals, and gold bead drops.",
+      "ritualNote": "Built with an inner concealed adjustable band so one ring fits ring sizes 10 through 18 comfortably.",
+      "price": 1150,
+      "originalPrice": 1400,
+      "discountLabel": "Save ₹250",
+      "tag": "New Arrival",
+      "image": "/src/assets/images/jewellery_traditional_rings.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_vanki_ring.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-rng-floral",
+          "name": "Sunburst Floral Kundan",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-rng-lakshmi",
+          "name": "Lakshmi Temple Motif",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Band Type",
+          "value": "Concealed Adjustable Free-Size"
+        },
+        {
+          "label": "Plating",
+          "value": "22K Antique Matte Gold Tone"
+        },
+        {
+          "label": "Weight",
+          "value": "14 grams (Balanced Statement Fit)"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 33,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 18,
+      "images": [
+        "/src/assets/images/jewellery_traditional_rings.jpg",
+        "/src/assets/images/jewellery_vanki_ring.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-25",
+      "slug": "south-indian-vanki-kemp-pearl-ring",
+      "sku": "PM-RNG-502",
+      "name": "South Indian Vanki Kemp & Pearl Ring",
+      "category": "Rings",
+      "craftStyle": "Antique Kemp",
+      "subtitle": "Traditional Chevron Vanki Profile · Seed-Pearl Border",
+      "description": "Inspired by classic South Indian vanki armlets, this sculpted V-shaped gold ring is set with crimson cabochon rubies and framed by twin rows of luminous micro-pearls.",
+      "ritualNote": "Elongates the fingers gracefully and pairs effortlessly with gold kadas and temple bangles.",
+      "price": 980,
+      "originalPrice": 1200,
+      "discountLabel": "Save ₹220",
+      "tag": "Classic Vanki",
+      "image": "/src/assets/images/jewellery_vanki_ring.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_traditional_rings.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-vk-ruby",
+          "name": "Kemp Ruby & Pearl",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-vk-gold",
+          "name": "Antique Gold Band",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Sizes",
+          "value": "Adjustable / Comfort Fit Band"
+        },
+        {
+          "label": "Stonework",
+          "value": "Bezel-Set Kemp Rubies & Pearls"
+        },
+        {
+          "label": "Finish",
+          "value": "22K Polished Heritage Gold"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 28,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 18,
+      "images": [
+        "/src/assets/images/jewellery_vanki_ring.jpg",
+        "/src/assets/images/jewellery_traditional_rings.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-26",
+      "slug": "eternity-ruby-gold-stackable-band-ring",
+      "sku": "PM-RNG-503",
+      "name": "Crimson Kemp & Gold Eternity Ring",
+      "category": "Rings",
+      "craftStyle": "Fashion Gold",
+      "subtitle": "Full-Circle Cabochon Ruby Band · Stackable Edition",
+      "description": "Refined everyday-to-festive gold-tone band encircled with bezel-set ruby cabochons and tiny pearl accents—equally poised worn solo or stacked beside a vanki ring.",
+      "ritualNote": "Hypoallergenic brass core with durable micro-gold electroplating.",
+      "price": 850,
+      "originalPrice": 1050,
+      "discountLabel": "Save ₹200",
+      "tag": "Everyday Gold",
+      "image": "/src/assets/images/jewellery_vanki_ring.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_traditional_rings.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-et-12",
+          "name": "Indian Size 12",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-et-14",
+          "name": "Indian Size 14",
+          "swatchHex": "#A67C47"
+        },
+        {
+          "id": "v-et-16",
+          "name": "Indian Size 16",
+          "swatchHex": "#8A642B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Design",
+          "value": "360° Eternity Bezel Setting"
+        },
+        {
+          "label": "Comfort",
+          "value": "Smooth Rounded Inner Shank"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 21,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 19,
+      "images": [
+        "/src/assets/images/jewellery_vanki_ring.jpg",
+        "/src/assets/images/jewellery_traditional_rings.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-5",
+      "slug": "stylish-droplet-victorian-hanging-earrings",
+      "sku": "PM-EAR-201",
+      "name": "Stylish Droplet Victorian Hanging Earrings",
+      "category": "Earrings",
+      "craftStyle": "Victorian Polki",
+      "subtitle": "Royal Edit · Rose-Quartz & Polki Drops",
+      "description": "Graceful rose-quartz and ruby-toned geometric drops suspended from delicate polki floral studs with pearl trim.",
+      "ritualNote": "Featherweight back-support push locks keep earlobes comfortable through full-day celebrations.",
+      "price": 1900,
+      "originalPrice": 2200,
+      "discountLabel": "Save ₹300",
+      "tag": "Royal Edit",
+      "image": "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-vd-rose",
+          "name": "Muted Rose Quartz",
+          "swatchHex": "#B97878"
+        },
+        {
+          "id": "v-vd-ruby",
+          "name": "Deep Ruby Kemp",
+          "swatchHex": "#9C2338"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Drop Length",
+          "value": "6.2 cm"
+        },
+        {
+          "label": "Closure",
+          "value": "Push Pin with Cushion Support"
+        },
+        {
+          "label": "Pair Weight",
+          "value": "24 grams total"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 38,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+        "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-6",
+      "slug": "regal-jadau-kundan-chandbali-earrings",
+      "sku": "PM-EAR-202",
+      "name": "Regal Jadau Kundan Chandbali Earrings",
+      "category": "Earrings",
+      "craftStyle": "Chandbali",
+      "subtitle": "Statement Crescent Drop · Meenakari Reverse",
+      "description": "Crescent moon chandbalis inlaid with luminous kundan stones, ruby borders, and emerald bead tassels anchored by seed pearls.",
+      "ritualNote": "Worn effortlessly solo without a heavy necklace for sangeet and festive evenings.",
+      "price": 1950,
+      "originalPrice": 2300,
+      "discountLabel": "Save ₹350",
+      "tag": "Statement",
+      "image": "/src/assets/images/jewellery_chandbali_earrings_1796378295773.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-cb-emerald",
+          "name": "Ruby & Emerald Drops",
+          "swatchHex": "#1B5C40"
+        },
+        {
+          "id": "v-cb-pearl",
+          "name": "All-Pearl Crescent",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Diameter",
+          "value": "5.5 cm Crescent Silhouette"
+        },
+        {
+          "label": "Back Support",
+          "value": "Included Matte Ear-Chain Loop"
+        },
+        {
+          "label": "Craft",
+          "value": "Meenakari Back & Kundan Front"
+        }
+      ],
+      "rating": 5,
+      "reviewCount": 47,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 15,
+      "images": [
+        "/src/assets/images/jewellery_chandbali_earrings_1796378295773.jpg",
+        "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-7",
+      "slug": "radiant-moissanite-polki-jhumkas",
+      "sku": "PM-EAR-203",
+      "name": "Radiant Moissanite Polki Jhumkas",
+      "category": "Earrings",
+      "craftStyle": "Jhumkas",
+      "subtitle": "Heritage Temple Bell · Pearl Ghungroo Fringe",
+      "description": "Classic South Indian bridal dome jhumkas enriched with ruby-emerald meenakari rows and swaying pearl ghungroo fringes.",
+      "ritualNote": "Pair seamlessly with temple gold chokers and traditional silk sarees.",
+      "price": 2300,
+      "originalPrice": 2650,
+      "discountLabel": "Save ₹350",
+      "tag": "Bridal Favorite",
+      "image": "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-jh-traditional",
+          "name": "Kemp Ruby & Green",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-jh-gold",
+          "name": "Matte Antique Gold",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Height",
+          "value": "5.8 cm Traditional Dome"
+        },
+        {
+          "label": "Closure",
+          "value": "Bombay Screw Back"
+        },
+        {
+          "label": "Highlights",
+          "value": "Micro-Pearl Ghungroo Trim"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 33,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+        "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-8",
+      "slug": "minimal-jadau-kundan-stud-earrings",
+      "sku": "PM-EAR-204",
+      "name": "Minimal Jadau Kundan Stud Earrings",
+      "category": "Earrings",
+      "craftStyle": "Studs",
+      "subtitle": "Pearl-Bordered Floral Studs · Ultra-Light",
+      "description": "Petite circular floral studs accented with an emerald center stone, ruby petals, and crisp pearl halo bordering.",
+      "ritualNote": "Ideal for wedding guests, bridesmaids, and understated daytime ceremonies.",
+      "price": 1200,
+      "originalPrice": 1450,
+      "discountLabel": "Save ₹250",
+      "tag": "Guest Edit",
+      "image": "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-st-ruby",
+          "name": "Ruby & Pearl Halo",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-st-emerald",
+          "name": "Emerald Center",
+          "swatchHex": "#1B5C40"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Size",
+          "value": "2.6 cm Circular Floral"
+        },
+        {
+          "label": "Pair Weight",
+          "value": "12 grams Ultra-Light"
+        },
+        {
+          "label": "Base",
+          "value": "Nickel-Free Hypoallergenic Post"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 27,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 17,
+      "images": [
+        "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg",
+        "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-1",
+      "slug": "traditional-long-jadau-kundan-haram",
+      "sku": "PM-NCK-101",
+      "name": "Traditional Long Jadau Kundan Haram",
+      "category": "Necklaces",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Handcrafted Temple Gold Finish · Includes Jhumkas",
+      "description": "A regal long bridal haram set in warm 22K gold tone with ruby kemp stones, hand-set kundan cabochons, and cascading freshwater pearl drops.",
+      "ritualNote": "Pairs effortlessly with ivory or vermilion Kanjivaram silk sarees and matching chandbali drops.",
+      "price": 4900,
+      "originalPrice": 5600,
+      "discountLabel": "Save ₹700",
+      "tag": "Royal Edit",
+      "image": "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-haram-ruby",
+          "name": "Ruby Kemp & Gold",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-haram-emerald",
+          "name": "Emerald & Pearl",
+          "swatchHex": "#1B5C40"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Plating",
+          "value": "22K Matte Antique Gold Tone"
+        },
+        {
+          "label": "Stonework",
+          "value": "Hand-Set Jadau Kundan & Kemp"
+        },
+        {
+          "label": "Closure",
+          "value": "Adjustable Silk Dori Cord"
+        },
+        {
+          "label": "Presentation Box",
+          "value": "Velvet Keepsake Case Included"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 42,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+        "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-2",
+      "slug": "royal-jadau-pendant-floral-stud-set",
+      "sku": "PM-NCK-102",
+      "name": "Royal Kundan Pendant & Floral Stud Set",
+      "category": "Necklaces",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Triple-Strand Pearl Necklace · Includes Matching Studs",
+      "description": "Ornate teardrop emerald-and-kundan medallion strung along a lustrous multi-strand pearl chain with ruby meenakari accents, complete with floral stud earrings.",
+      "ritualNote": "Ideal for engagement ceremonies or layered delicately above a high-neck silk blouse.",
+      "price": 3200,
+      "originalPrice": 3800,
+      "discountLabel": "Save ₹600",
+      "tag": "New Arrival",
+      "image": "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-kn-rose",
+          "name": "Ruby & Emerald Medallion",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-kn-antique",
+          "name": "Champagne Gold & Pearl",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Set Includes",
+          "value": "1 Pearl Pendant Necklace + 1 Pair Studs"
+        },
+        {
+          "label": "Weight",
+          "value": "58 grams (Comfort Bridal Weight)"
+        },
+        {
+          "label": "Stonework",
+          "value": "Glass Kundan & Emerald Cabochon"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 29,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 16,
+      "images": [
+        "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+        "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-3",
+      "slug": "opulent-polki-heritage-necklace-set",
+      "sku": "PM-NCK-103",
+      "name": "Opulent Polki Heritage Necklace Set",
+      "category": "Necklaces",
+      "craftStyle": "Victorian Polki",
+      "subtitle": "Uncut Polki & Emerald Drops · Reception Favorite",
+      "description": "Sculpted uncut polki medallions linked along a fluid Victorian collar, crowned with faceted emerald-green drops for evening reception silhouettes.",
+      "ritualNote": "Complements champagne lehengas, pastel organza drapes, and matching Polki droplet earrings.",
+      "price": 6300,
+      "originalPrice": 7100,
+      "discountLabel": "Save ₹800",
+      "tag": "Bestseller",
+      "image": "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-pn-emerald",
+          "name": "Emerald & Polki",
+          "swatchHex": "#1B5C40"
+        },
+        {
+          "id": "v-pn-champagne",
+          "name": "Champagne Polki",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Finish",
+          "value": "Victorian Mehandi Gold Polish"
+        },
+        {
+          "label": "Set Includes",
+          "value": "Necklace, Matching Drops & Maangtikka"
+        },
+        {
+          "label": "Occasion",
+          "value": "Evening Reception & Sangeet"
+        }
+      ],
+      "rating": 5,
+      "reviewCount": 51,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 11,
+      "images": [
+        "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg",
+        "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-4",
+      "slug": "multi-strand-ruby-emerald-beads-mala",
+      "sku": "PM-NCK-104",
+      "name": "Multi-Strand Ruby & Emerald Beads Mala",
+      "category": "Necklaces",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "5-Line Layered Hydro Mala · Hand-Knotted",
+      "description": "Cascading multi-strand ruby and deep-emerald beads anchored by an intricate Jadau Kundan central medallion and hand-strung pearl fringes.",
+      "ritualNote": "Layer over an antique temple choker to achieve an effortlessly styled South Indian bridal stack.",
+      "price": 4450,
+      "originalPrice": 5100,
+      "discountLabel": "Save ₹650",
+      "tag": "Layered Mala",
+      "image": "/src/assets/images/jewellery_beads_mala_1796380518963.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-mala-rubygreen",
+          "name": "Ruby & Emerald Hydro",
+          "swatchHex": "#1B5C40"
+        },
+        {
+          "id": "v-mala-pearl",
+          "name": "Ivory Pearl & Ruby",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Strands",
+          "value": "5-Line Hand-Knotted Hydro Beads"
+        },
+        {
+          "label": "Medallion",
+          "value": "Foil-Backed Jadau Kundan"
+        },
+        {
+          "label": "Length",
+          "value": "Mid-Torso Long Haram Drop"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 19,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_beads_mala_1796380518963.jpg",
+        "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-27",
+      "slug": "traditional-pearl-mugappu-gold-chain",
+      "sku": "PM-CHN-601",
+      "name": "Traditional Pearl & Emerald Mugappu Chain",
+      "category": "Chains",
+      "craftStyle": "Temple Gold",
+      "subtitle": "South Indian Side-Pendant Chain · Pearl & Kundan Links",
+      "description": "Classic South Indian mugappu-inspired chain combining lustrous multi-strand seed pearls with a rich emerald and ruby kundan medallion and matching studs.",
+      "ritualNote": "Designed to wear effortlessly from daily silk sarees to temple visits and intimate ceremonies.",
+      "price": 2750,
+      "originalPrice": 3200,
+      "discountLabel": "Save ₹450",
+      "tag": "South Indian Classic",
+      "image": "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-chn-18",
+          "name": "18-Inch Princess Length",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-chn-22",
+          "name": "22-Inch Matinee Length",
+          "swatchHex": "#A67C47"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Chain Style",
+          "value": "Hand-Strung Pearl & Gold Mugappu"
+        },
+        {
+          "label": "Clasp",
+          "value": "Adjustable Gold-Tone Hook"
+        },
+        {
+          "label": "Finish",
+          "value": "22K Anti-Tarnish Micro Plating"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 24,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+        "/src/assets/images/jewellery_kundan_studs_1796378767427.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-28",
+      "slug": "layered-hydro-beads-gold-long-chain",
+      "sku": "PM-CHN-602",
+      "name": "Layered Ruby-Emerald Bead & Gold Chain",
+      "category": "Chains",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "24-Inch Long Chain · Festive & Everyday Layering",
+      "description": "Graceful long chain alternating faceted ruby and emerald beads with 22K gold-tone spacer caps, centered with a finely detailed kundan pendant drop.",
+      "ritualNote": "Wear singly over kurtas and linen sarees or layer below a short temple collar.",
+      "price": 2950,
+      "originalPrice": 3450,
+      "discountLabel": "Save ₹500",
+      "tag": "Layered Chain",
+      "image": "/src/assets/images/jewellery_beads_mala_1796380518963.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-lc-ruby",
+          "name": "Ruby & Emerald Mix",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-lc-gold",
+          "name": "Gold & Pearl Drop",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "24 Inches (Adjustable Back Chain)"
+        },
+        {
+          "label": "Weight",
+          "value": "42 grams Featherlight"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 18,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_beads_mala_1796380518963.jpg",
+        "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-29",
+      "slug": "minimal-kundan-crescent-gold-chain",
+      "sku": "PM-CHN-603",
+      "name": "Delicate Kundan Medallion Gold Chain",
+      "category": "Chains",
+      "craftStyle": "Fashion Gold",
+      "subtitle": "Minimal Everyday & Guest Gold-Tone Chain",
+      "description": "Sleek matte-gold chain suspended with a petite crescent kundan motif and freshwater pearl drop—crafted for understated festive elegance.",
+      "ritualNote": "Pairs cleanly with minimal floral stud earrings and stacked tennis bracelets.",
+      "price": 1650,
+      "originalPrice": 1950,
+      "discountLabel": "Save ₹300",
+      "tag": "Everyday Luxe",
+      "image": "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-mc-gold",
+          "name": "22K Matte Gold",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-mc-rose",
+          "name": "Champagne Gold",
+          "swatchHex": "#B97878"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "16–18 Inches Adjustable"
+        },
+        {
+          "label": "Weight",
+          "value": "22 grams"
+        }
+      ],
+      "rating": 4.7,
+      "reviewCount": 16,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 15,
+      "images": [
+        "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+        "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-30",
+      "slug": "uncut-polki-gold-link-bracelet",
+      "sku": "PM-BRC-701",
+      "name": "Uncut Polki & Gold Bezel Link Bracelet",
+      "category": "Bracelets",
+      "craftStyle": "Victorian Polki",
+      "subtitle": "Hand-Bezeled Solitaire Polki Links · Box Clasp",
+      "description": "Luminous uncut polki stones individually bezel-set in warm 22K gold-tone frames, joined by articulated floral links that drape fluidly across the wrist.",
+      "ritualNote": "Wear solo for minimalist reception styling or stack alongside a sleek tennis bracelet.",
+      "price": 2200,
+      "originalPrice": 2600,
+      "discountLabel": "Save ₹400",
+      "tag": "New Arrival",
+      "image": "/src/assets/images/jewellery_gold_bracelets.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-brc-gold",
+          "name": "22K Warm Gold & Polki",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-brc-champagne",
+          "name": "Victorian Champagne",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "17.5 cm + 2.5 cm Extender"
+        },
+        {
+          "label": "Clasp",
+          "value": "Double-Safety Box Lock"
+        },
+        {
+          "label": "Stones",
+          "value": "Uncut Glass Polki Cabochons"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 29,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 15,
+      "images": [
+        "/src/assets/images/jewellery_gold_bracelets.jpg",
+        "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-31",
+      "slug": "floral-polki-cluster-gold-bracelet",
+      "sku": "PM-BRC-702",
+      "name": "Floral Polki Cluster Link Bracelet",
+      "category": "Bracelets",
+      "craftStyle": "Fashion Gold",
+      "subtitle": "Petite Clover Polki Links · Lightweight Wristwear",
+      "description": "Delicate clover-shaped uncut polki clusters linked in polished gold tone for effortless transition from daytime celebrations to evening soirées.",
+      "ritualNote": "Pairs smoothly with rose-quartz Victorian drops and dainty gold rings.",
+      "price": 1850,
+      "originalPrice": 2150,
+      "discountLabel": "Save ₹300",
+      "tag": "Fashion Edit",
+      "image": "/src/assets/images/jewellery_gold_bracelets.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-fl-gold",
+          "name": "Warm Gold Finish",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-fl-rose",
+          "name": "Soft Rose-Gold Finish",
+          "swatchHex": "#B97878"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Length",
+          "value": "18 cm Adjustable Lobster Clasp"
+        },
+        {
+          "label": "Weight",
+          "value": "16 grams Featherlight"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 22,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_gold_bracelets.jpg",
+        "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-32",
+      "slug": "classic-gold-tennis-stone-bracelet",
+      "sku": "PM-BRC-703",
+      "name": "Classic Champagne Stone Gold Tennis Bracelet",
+      "category": "Bracelets",
+      "craftStyle": "Fashion Gold",
+      "subtitle": "Single-Line Faceted CZ Stones · Sleek Reception Edit",
+      "description": "Timeless single-row line bracelet set with brilliant-cut AAA cubic zirconia stones in warm gold prongs for refined sparkle on any wrist.",
+      "ritualNote": "An effortless gift piece or layering anchor beside traditional gold kadas.",
+      "price": 1550,
+      "originalPrice": 1850,
+      "discountLabel": "Save ₹300",
+      "tag": "Bestseller",
+      "image": "/src/assets/images/jewellery_gold_bracelets.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_vanki_ring.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-tn-gold",
+          "name": "Gold Prong Setting",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-tn-ivory",
+          "name": "Champagne Rhodium",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Stones",
+          "value": "AAA Brilliant-Cut Cubic Zirconia"
+        },
+        {
+          "label": "Clasp",
+          "value": "Fold-Over Safety Lock"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 37,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 16,
+      "images": [
+        "/src/assets/images/jewellery_gold_bracelets.jpg",
+        "/src/assets/images/jewellery_vanki_ring.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-12",
+      "slug": "complete-muhurtham-bridal-jewellery-trousseau",
+      "sku": "PM-BRD-801",
+      "name": "Complete Muhurtham Jewellery Trousseau",
+      "category": "Bridal Collection",
+      "craftStyle": "Temple Gold",
+      "subtitle": "4-Piece Bridal Suite · Choker, Haram, Jhumkas & Maangtikka",
+      "description": "Curated four-piece bridal ornament ensemble unifying our Temple Choker, Long Haram, Heritage Jhumkas, and Polki Maangtikka in a velvet presentation box.",
+      "ritualNote": "Matched tone-for-tone across all four pieces for cohesive Kanjivaram bridal styling.",
+      "price": 14900,
+      "originalPrice": 17200,
+      "discountLabel": "Save ₹2,300",
+      "tag": "Complete Suite",
+      "image": "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-suite-ruby",
+          "name": "Traditional Kemp & Gold",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-suite-emerald",
+          "name": "Emerald & Pearl Suite",
+          "swatchHex": "#1B5C40"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Pieces Included",
+          "value": "Choker, Long Haram, Jhumkas & Maangtikka"
+        },
+        {
+          "label": "Case",
+          "value": "Cushioned Velvet Wedding Box"
+        },
+        {
+          "label": "Finish",
+          "value": "22K Temple Matte Gold"
+        }
+      ],
+      "rating": 5,
+      "reviewCount": 44,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+        "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-22",
+      "slug": "grand-victorian-reception-trousseau-suite",
+      "sku": "PM-BRD-802",
+      "name": "Grand Victorian Polki Reception Suite",
+      "category": "Bridal Collection",
+      "craftStyle": "Victorian Polki",
+      "subtitle": "Collar Choker, Long Layered Haram & Drops",
+      "description": "Synchronized emerald-and-polki two-tier reception suite pairing an articulated collar choker with a sweeping layered haram and chandelier earrings.",
+      "ritualNote": "Styled for pastel silk sarees, ivory reception gowns, and evening bridal frames.",
+      "price": 13800,
+      "originalPrice": 15900,
+      "discountLabel": "Save ₹2,100",
+      "tag": "Reception Suite",
+      "image": "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-vr-emerald",
+          "name": "Emerald & Uncut Polki",
+          "swatchHex": "#1B5C40"
+        },
+        {
+          "id": "v-vr-champagne",
+          "name": "Champagne Gold & Pearl",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Pieces Included",
+          "value": "Collar Choker, Layered Necklace & Earrings"
+        },
+        {
+          "label": "Stones",
+          "value": "Uncut Glass Polki & Hydro Emeralds"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 21,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_victorian_polki_1796378295616.jpg",
+        "/src/assets/images/jewellery_victorian_drops_1796378766511.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-9",
+      "slug": "antique-temple-kemp-bridal-choker",
+      "sku": "PM-BRD-803",
+      "name": "Antique Temple Kemp Bridal Choker",
+      "category": "Bridal Collection",
+      "craftStyle": "Temple Gold",
+      "subtitle": "Hand-Carved Matte Gold Choker + Kemp Studs",
+      "description": "Sculpted high-neck bridal choker with traditional ruby kemp cabochons, polki crown accents, and soft pearl fringe.",
+      "ritualNote": "Adjustable braided silk dori cord ensures a tailored collar fit.",
+      "price": 5400,
+      "originalPrice": 6200,
+      "discountLabel": "Save ₹800",
+      "tag": "Muhurtham",
+      "image": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-ch-temple",
+          "name": "Antique Temple Gold",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-ch-ruby",
+          "name": "Deep Kemp Ruby",
+          "swatchHex": "#9C2338"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Collar Width",
+          "value": "4.5 cm Flexible Articulated Links"
+        },
+        {
+          "label": "Includes",
+          "value": "Choker + Matching Kemp Studs"
+        },
+        {
+          "label": "Finish",
+          "value": "Heirloom Matte Temple Gold"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 36,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 13,
+      "images": [
+        "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+        "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-18",
+      "slug": "royal-jadau-meenakari-choker",
+      "sku": "PM-BRD-804",
+      "name": "Royal Jadau Meenakari Velvet Choker",
+      "category": "Bridal Collection",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Cushioned Silk Backing · Comfortable All-Day Fit",
+      "description": "Intricately crafted Jadau Kundan bridal choker cushioned with soft ivory velvet backing so it rests comfortably without pinching during ceremonies.",
+      "ritualNote": "Effortless standalone choker for sangeet evenings and bridal celebrations.",
+      "price": 4950,
+      "originalPrice": 5600,
+      "discountLabel": "Save ₹650",
+      "tag": "Comfort Fit",
+      "image": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-mc-ruby",
+          "name": "Kemp Ruby & Pearl",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-mc-rose",
+          "name": "Soft Pink Meenakari",
+          "swatchHex": "#B97878"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Backing",
+          "value": "Soft Cushioned Bridal Velvet"
+        },
+        {
+          "label": "Fit",
+          "value": "All Neck Sizes (Sliding Knot)"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 18,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 12,
+      "images": [
+        "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+        "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-33",
+      "slug": "antique-gold-pearl-ghungroo-anklets",
+      "sku": "PM-TRD-901",
+      "name": "Antique Gold & Pearl Ghungroo Anklets (Payal)",
+      "category": "Traditional Collection",
+      "craftStyle": "Temple Gold",
+      "subtitle": "Traditional Bridal Anklets · Soft Chime Ghungroo Drops",
+      "description": "Handcrafted pair of traditional Indian bridal anklets adorned with twin rows of seed pearls, delicate ruby accents, and softly chiming antique gold ghungroo bells.",
+      "ritualNote": "Equipped with a smooth S-hook clasp and adjustable chain links for comfortable ankle sizing.",
+      "price": 2450,
+      "originalPrice": 2850,
+      "discountLabel": "Save ₹400",
+      "tag": "Traditional Anklets",
+      "image": "/src/assets/images/jewellery_traditional_anklets.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-ank-gold",
+          "name": "Antique Gold & Pearl (10.5 in)",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-ank-ruby",
+          "name": "Ruby Kemp & Gold (11 in)",
+          "swatchHex": "#9C2338"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Pair Length",
+          "value": "10.5 Inches + Adjustable Link"
+        },
+        {
+          "label": "Detailing",
+          "value": "Micro-Pearls, Ruby Dots & Ghungroo Bells"
+        },
+        {
+          "label": "Includes",
+          "value": "Pair of 2 Bridal Anklets"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 31,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": true,
+      "discountPercent": 14,
+      "images": [
+        "/src/assets/images/jewellery_traditional_anklets.jpg",
+        "/src/assets/images/jewellery_temple_gold_bangles.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-11",
+      "slug": "heritage-crescent-polki-maangtikka",
+      "sku": "PM-TRD-902",
+      "name": "Heritage Crescent Polki Maangtikka",
+      "category": "Traditional Collection",
+      "craftStyle": "Victorian Polki",
+      "subtitle": "Hand-Strung Pearl Strand · Bridal Headpiece",
+      "description": "Delicate crescent pendant framed with kundan stonework and pearl drops, suspended from a fine hand-strung pearl chain.",
+      "ritualNote": "Secures neatly along the center parting with low-profile anchoring loops.",
+      "price": 1450,
+      "originalPrice": 1750,
+      "discountLabel": "Save ₹300",
+      "tag": "Heritage Essential",
+      "image": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-mt-ruby",
+          "name": "Ruby & Pearl",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-mt-gold",
+          "name": "Champagne Polki",
+          "swatchHex": "#C6A16B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Chain Length",
+          "value": "12 cm Hand-Knotted Seed Pearls"
+        },
+        {
+          "label": "Pendant Diameter",
+          "value": "3.4 cm Crescent Drop"
+        }
+      ],
+      "rating": 4.9,
+      "reviewCount": 34,
+      "inStock": true,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 17,
+      "images": [
+        "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+        "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-13",
+      "slug": "grand-muhurtham-kemp-floral-necklace",
+      "sku": "PM-TRD-903",
+      "name": "Grand Muhurtham Kemp & Pearl Haram",
+      "category": "Traditional Collection",
+      "craftStyle": "Antique Kemp",
+      "subtitle": "Classic South Indian Short Haram + Jhumkas",
+      "description": "Traditional temple-craftsmanship haram adorned with hand-set pink kemp stones, carved gold floral links, and fresh pearl clusters.",
+      "ritualNote": "Designed specifically to sit cleanly above wide zari Kanjivaram saree borders.",
+      "price": 5800,
+      "originalPrice": 6500,
+      "discountLabel": "Save ₹700",
+      "tag": "Heritage",
+      "image": "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-mk-gold",
+          "name": "Temple Gold & Kemp",
+          "swatchHex": "#C6A16B"
+        },
+        {
+          "id": "v-mk-ruby",
+          "name": "Deep Crimson Kemp",
+          "swatchHex": "#9C2338"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Plating",
+          "value": "Antique Matte Temple Brass"
+        },
+        {
+          "label": "Earrings",
+          "value": "Matching Temple Jhumka Drops"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 24,
+      "inStock": true,
+      "isNewArrival": false,
+      "featured": false,
+      "discountPercent": 11,
+      "images": [
+        "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+        "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
+      ],
+      "stockQuantity": 18,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "jwl-21",
+      "slug": "imperial-pearl-passa-jhoomar-duo",
+      "sku": "PM-TRD-904",
+      "name": "Imperial Kundan Passa & Tikka Duo",
+      "category": "Traditional Collection",
+      "craftStyle": "Jadau Kundan",
+      "subtitle": "Coordinated Side Passa & Center Maangtikka",
+      "description": "Coordinated side-swept pearl passa fan and center crescent maangtikka finished with hand-set kundan mirrors and soft pearl tassels.",
+      "ritualNote": "Includes matching bangle & ring pairing accents for cohesive festive dressing.",
+      "price": 2650,
+      "originalPrice": 3100,
+      "discountLabel": "Save ₹450",
+      "tag": "2-Piece Hair Ornament",
+      "image": "/src/assets/images/jewellery_bridal_handpiece_1796380519524.jpg",
+      "secondaryImage": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-ps-ruby",
+          "name": "Ruby & Pearl Fringe",
+          "swatchHex": "#9C2338"
+        },
+        {
+          "id": "v-ps-ivory",
+          "name": "Classic Ivory Pearl",
+          "swatchHex": "#E9D9CB"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Includes",
+          "value": "1 Side Passa + 1 Center Maangtikka"
+        },
+        {
+          "label": "Anchoring",
+          "value": "Low-Profile Loops Included"
+        }
+      ],
+      "rating": 4.8,
+      "reviewCount": 17,
+      "inStock": false,
+      "isNewArrival": true,
+      "featured": false,
+      "discountPercent": 15,
+      "images": [
+        "/src/assets/images/jewellery_bridal_handpiece_1796380519524.jpg",
+        "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg"
+      ],
+      "stockQuantity": 0,
+      "status": "active",
+      "updatedAt": "2026-12-11T06:35:11.050Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-bangles",
+      "name": "Bangles",
+      "slug": "bangles",
+      "description": "Curated Bangles handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-rings",
+      "name": "Rings",
+      "slug": "rings",
+      "description": "Curated Rings handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_traditional_rings.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-earrings",
+      "name": "Earrings",
+      "slug": "earrings",
+      "description": "Curated Earrings handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-necklaces",
+      "name": "Necklaces",
+      "slug": "necklaces",
+      "description": "Curated Necklaces handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_kundan_necklace_1796378295390.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-chains",
+      "name": "Chains",
+      "slug": "chains",
+      "description": "Curated Chains handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_royal_pendant_1796380519322.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-bracelets",
+      "name": "Bracelets",
+      "slug": "bracelets",
+      "description": "Curated Bracelets handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_gold_bracelets.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-bridal-collection",
+      "name": "Bridal Collection",
+      "slug": "bridal-collection",
+      "description": "Curated Bridal Collection handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    },
+    {
+      "id": "cat-traditional-collection",
+      "name": "Traditional Collection",
+      "slug": "traditional-collection",
+      "description": "Curated Traditional Collection handcrafted for Indian weddings and celebrations.",
+      "image": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
+      "createdAt": "2026-12-11T06:35:11.050Z"
+    }
+  ],
+  "recentUpdates": [
+    {
+      "id": "log-seed",
+      "action": "updated",
+      "title": "Store Catalog Initialized",
+      "details": "29 Poomagal ornaments synchronized with live inventory.",
+      "timestamp": "2026-12-11T06:35:11.050Z"
+    }
+  ],
+  "orders": [],
+  "orderStatusHistory": [],
+  "paymentTransactions": [],
+  "refundRecords": []
+}

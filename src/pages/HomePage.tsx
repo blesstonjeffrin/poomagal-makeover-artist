@@ -1,9 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Heart,
   MapPin,
   MessageCircle,
@@ -12,38 +13,40 @@ import {
   Quote,
   ShoppingBag,
   Sparkles,
+  Video,
 } from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ASSETS,
   BUSINESS_INFO,
   GALLERY_ITEMS,
-  PRODUCTS,
   SIGNATURE_COLLECTIONS,
   TESTIMONIALS,
 } from '../data/siteData';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
+import {usePrefersReducedMotion} from '../hooks/useScrollReveal';
 import {useStore} from '../context/StoreContext';
 import {ImageWithFallback} from '../components/ImageWithFallback';
 import {ProductMedia} from '../components/ProductMedia';
 import {ProductCard} from '../components/ProductCard';
 import {AddToCartButton} from '../components/AddToCartButton';
 import {Reveal} from '../components/Reveal';
+import {SearchCategorySection} from '../components/SearchCategorySection';
 
 const HERO_SLIDES = [
   {
     id: 'slide-1',
-    kicker: 'Poomagal Ornaments · Vadakovai, Coimbatore',
-    headlineLine1: 'Timeless Ornaments,',
-    headlineItalic: 'Crafted to Shine.',
+    kicker: 'VILVAH BRIDAL JEWELLERY – SALEM',
+    headlineLine1: 'The Biggest Bridal',
+    headlineItalic: 'Imitation Jewellery Showroom.',
     description:
-      'Discover handcrafted South Indian temple gold, Jadau Kundan harams, Victorian Polki necklaces, gold bangles, rings, chains, and bridal ornament suites.',
+      'The Biggest Bridal Imitation Jewellery Showroom in Salem, Tamil Nadu. Discover handcrafted bridal jewellery suites, temple necklaces, gold bangles, rings, earrings, and traditional collections.',
     image: ASSETS.jewelleryTrousseauSuite,
     imageAlt:
       'Complete Muhurtham bridal jewellery trousseau suite with temple gold choker, haram, jhumkas, and maangtikka',
-    ctaText: 'Shop All Ornaments',
+    ctaText: 'Shop Now',
     ctaTo: '/shop',
-    secondaryText: 'Bridal Collection',
+    secondaryText: 'Explore Collections',
     secondaryTo: '/shop?category=Bridal%20Collection',
     spotlightCard: {
       eyebrow: 'Featured Trousseau',
@@ -55,17 +58,17 @@ const HERO_SLIDES = [
   },
   {
     id: 'slide-2',
-    kicker: 'Discover Your Heritage · Bridal & Traditional Jewellery',
+    kicker: 'VILVAH BRIDAL JEWELLERY – SALEM · SALEM, TAMIL NADU',
     headlineLine1: 'Jadau Kundan &',
-    headlineItalic: 'Victorian Collections.',
+    headlineItalic: 'Traditional Bridal Collections.',
     description:
-      'Heirloom bridal harams, statement chandbalis, antique temple chokers, and reception-ready Polki suites curated for weddings and grand celebrations.',
+      'The Biggest Bridal Imitation Jewellery Showroom in Salem, Tamil Nadu. Explore heirloom bridal harams, chandbalis, temple chokers, and reception-ready Polki jewellery.',
     image: ASSETS.jewelleryKundanNecklace,
     imageAlt:
       'Traditional long Jadau Kundan haram and dome jhumka earrings displayed on champagne silk',
-    ctaText: 'Explore Necklaces',
+    ctaText: 'Shop Now',
     ctaTo: '/shop?category=Necklaces',
-    secondaryText: 'Traditional Collection',
+    secondaryText: 'Explore Collections',
     secondaryTo: '/shop?category=Traditional%20Collection',
     spotlightCard: {
       eyebrow: 'Heritage Signature',
@@ -77,17 +80,17 @@ const HERO_SLIDES = [
   },
   {
     id: 'slide-3',
-    kicker: 'Gold Bangles, Rings, Chains & Bracelets',
+    kicker: 'VILVAH BRIDAL JEWELLERY | SALEM · VIDEO CALL BOOKING AVAILABLE',
     headlineLine1: 'Sculpted Gold,',
     headlineItalic: 'Everyday to Bridal.',
     description:
-      'Pair 22K temple Nakshi bangles and traditional Vanki kemp rings with delicate pearl mugappu chains and uncut Polki link bracelets.',
+      'Explore 22K temple Nakshi bangles, traditional Vanki kemp rings, pearl chains, and uncut Polki bracelets from our Salem showroom—or shop live via Video Call.',
     image: ASSETS.jewelleryTempleGoldBangles,
     imageAlt:
       'Stack of 22K temple gold Nakshi carved bangles with ruby and emerald kemp accents',
-    ctaText: 'Shop Bangles & Rings',
+    ctaText: 'Shop Now',
     ctaTo: '/shop?category=Bangles',
-    secondaryText: 'Latest Arrivals',
+    secondaryText: 'Explore Collections',
     secondaryTo: '/shop?category=Latest%20Arrivals',
     spotlightCard: {
       eyebrow: 'New Arrival',
@@ -270,17 +273,69 @@ const WHY_CHOOSE_PILLARS = [
 
 export const HomePage: React.FC = () => {
   usePageMeta(
-    'Poomagal Ornaments — Gold Bangles, Rings, Earrings, Necklaces & Bridal Jewellery, Coimbatore',
-    'Shop handcrafted gold bangles, traditional Indian rings, earrings, necklaces, chains, bracelets, anklets, and bridal ornaments at Poomagal Ornaments, Coimbatore.'
+    'VILVAH BRIDAL JEWELLERY | SALEM — Bridal Imitation Jewellery Showroom',
+    'The biggest bridal imitation jewellery showroom in Salem, Tamil Nadu. Shop bridal jewellery, gold bangles, traditional rings, earrings, necklaces & book a video call.'
   );
 
-  const {addToCart, toggleWishlist, isWishlisted, showToast} = useStore();
+  const {products, addToCart, toggleWishlist, isWishlisted, showToast} = useStore();
   const [heroIdx, setHeroIdx] = useState(0);
   const [latestPage, setLatestPage] = useState(0);
   const [royalIdx, setRoyalIdx] = useState(0);
   const [stmtIdx, setStmtIdx] = useState(0);
   const [activeLookIdx, setActiveLookIdx] = useState(0);
   const [heartPulseId, setHeartPulseId] = useState<string | null>(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const heroParallaxRef = useRef<HTMLDivElement>(null);
+  const promoSectionRef = useRef<HTMLElement>(null);
+  const promoParallaxRef = useRef<HTMLDivElement>(null);
+
+  // Subtle GPU-only parallax for hero & craftsmanship showcase without React re-renders
+  useEffect(() => {
+    const heroEl = heroParallaxRef.current;
+    const promoEl = promoParallaxRef.current;
+
+    if (prefersReduced) {
+      if (heroEl) heroEl.style.transform = '';
+      if (promoEl) promoEl.style.transform = '';
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      if (heroParallaxRef.current) {
+        const heroOffset = Math.min(48, Math.max(0, scrollY * 0.14));
+        heroParallaxRef.current.style.transform = `translate3d(0, ${heroOffset.toFixed(
+          1
+        )}px, 0) scale(1.06)`;
+      }
+      if (promoSectionRef.current && promoParallaxRef.current) {
+        const rect = promoSectionRef.current.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        if (rect.bottom >= 0 && rect.top <= vh) {
+          const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / vh;
+          const offset = Math.max(-16, Math.min(16, progress * 24));
+          promoParallaxRef.current.style.transform = `translate3d(0, ${offset.toFixed(
+            1
+          )}px, 0) scale(1.04)`;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [prefersReduced, heroIdx]);
 
   // Automatic 10-second hero slider with cleanup; resets timer on any manual slide change
   useEffect(() => {
@@ -291,24 +346,25 @@ export const HomePage: React.FC = () => {
   }, [heroIdx]);
 
   const heroSlide = HERO_SLIDES[heroIdx];
-  const latestProducts = PRODUCTS.filter(
+  const latestProducts = products.filter(
     (p) => p.isNewArrival || p.featured
   );
   const totalLatestPages = Math.max(1, Math.ceil(latestProducts.length / 4));
   const visibleLatest = latestProducts.slice(latestPage * 4, latestPage * 4 + 4);
 
-  const royalEditItems = PRODUCTS.filter((p) => p.isNewArrival);
-  const activeRoyalItem = royalEditItems[royalIdx % royalEditItems.length] ?? PRODUCTS[0];
+  const royalEditItems = products.filter((p) => p.isNewArrival);
+  const activeRoyalItem =
+    royalEditItems[royalIdx % Math.max(1, royalEditItems.length)] ?? products[0];
   const curatedSideList = royalEditItems.slice(0, 4);
 
   const activeLook = COMPLETE_LOOK_EDITS[activeLookIdx];
   const activeLookProducts = activeLook.productIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
   const activeLookBundleTotal = activeLookProducts.reduce((sum, p) => sum + p.price, 0);
 
   const wristAndChainHighlights = ['jwl-20', 'jwl-24', 'jwl-27', 'jwl-30']
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const previewGallery = GALLERY_ITEMS.slice(0, 4);
@@ -345,12 +401,14 @@ export const HomePage: React.FC = () => {
             transition={{duration: 0.65, ease: [0.16, 1, 0.3, 1]}}
             className="absolute inset-0"
           >
-            <img
-              src={heroSlide.image}
-              alt={heroSlide.imageAlt}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center"
-            />
+            <div ref={heroParallaxRef} className="w-full h-full will-change-transform">
+              <img
+                src={heroSlide.image}
+                alt={heroSlide.imageAlt}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-r from-[#242424]/78 via-[#242424]/30 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#242424]/65 via-transparent to-transparent" />
           </motion.div>
@@ -360,37 +418,57 @@ export const HomePage: React.FC = () => {
 
         <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 py-14 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div key={heroSlide.id} className="lg:col-span-7 space-y-5 animate-fade-up-soft">
-              <p className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D4AF72]">
+            <div key={heroSlide.id} className="lg:col-span-7 space-y-5">
+              <p className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D4AF72] animate-fade-up-soft">
                 {heroSlide.kicker}
               </p>
-              <h1 className="font-serif text-[clamp(2.65rem,5.2vw,4.95rem)] font-medium leading-[1.02] text-[#FFFFFF]">
+              <h1
+                style={{animationDelay: '90ms'}}
+                className="font-serif text-[clamp(2.65rem,5.2vw,4.95rem)] font-medium leading-[1.02] text-[#FFFFFF] animate-fade-up-soft"
+              >
                 {heroSlide.headlineLine1}{' '}
                 <span className="italic font-normal text-[#FAF8F2]">
                   {heroSlide.headlineItalic}
                 </span>
               </h1>
-              <p className="text-sm sm:text-base text-[#FAF8F2]/90 leading-relaxed max-w-xl">
+              <p
+                style={{animationDelay: '170ms'}}
+                className="text-sm sm:text-base text-[#FAF8F2]/90 leading-relaxed max-w-xl animate-fade-up-soft"
+              >
                 {heroSlide.description}
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  to={heroSlide.ctaTo}
-                  className="inline-flex items-center justify-center px-7 py-3.5 bg-[#064E3B] text-[#FFFFFF] border border-[#D4AF72]/60 text-xs font-semibold tracking-wider uppercase hover:bg-[#0B6B50] transition-colors whitespace-nowrap"
-                >
-                  {heroSlide.ctaText}
-                </Link>
+              <div
+                style={{animationDelay: '240ms'}}
+                className="flex flex-wrap items-center gap-3 pt-2 animate-fade-up-soft"
+              >
                 <Link
                   to={heroSlide.secondaryTo}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-[#D4AF72]/75 bg-[#033D2E]/50 backdrop-blur-xs text-[#FFFFFF] text-xs font-medium tracking-wider uppercase hover:bg-[#064E3B]/75 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center px-6 py-3 bg-[#064E3B] text-[#FFFFFF] border border-[#D4AF72]/65 text-xs font-semibold tracking-wider uppercase hover:bg-[#0B6B50] transition-colors whitespace-nowrap"
                 >
                   {heroSlide.secondaryText}
                 </Link>
+                <Link
+                  to={heroSlide.ctaTo}
+                  className="inline-flex items-center justify-center px-6 py-3 bg-[#FFFFFF] text-[#064E3B] border border-[#FFFFFF] text-xs font-semibold tracking-wider uppercase hover:bg-[#FAF8F2] transition-colors whitespace-nowrap"
+                >
+                  {heroSlide.ctaText}
+                </Link>
+                <a
+                  href={BUSINESS_INFO.phoneHref}
+                  className="inline-flex items-center gap-2 px-5 py-3 border border-[#D4AF72]/80 bg-[#033D2E]/65 backdrop-blur-xs text-[#FFFFFF] text-xs font-medium tracking-wider uppercase hover:bg-[#064E3B] transition-colors whitespace-nowrap"
+                >
+                  <Video className="w-3.5 h-3.5 text-[#D4AF72]" />
+                  Book a Video Call
+                </a>
               </div>
             </div>
 
             {/* Desktop Editorial Floating Look Inset */}
-            <div className="hidden lg:flex lg:col-span-5 justify-end">
+            <div
+              key={`${heroSlide.id}-spotlight`}
+              style={{animationDelay: '260ms'}}
+              className="hidden lg:flex lg:col-span-5 justify-end animate-fade-up-soft"
+            >
               <Link
                 to={heroSlide.spotlightCard.to}
                 className="group w-80 bg-[#FFFFFF]/95 backdrop-blur-md border border-[#D4AF72]/60 p-3.5 flex items-center gap-4 shadow-2xl hover:-translate-y-1 transition-all duration-300"
@@ -468,17 +546,22 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* 2. Emerald Green Search & Jewellery Category Section (Directly Below Hero) */}
+      <SearchCategorySection />
+
       {/* House Manifesto Ribbon */}
-      <div className="bg-[#033D2E] text-[#FAF8F2] border-y border-[#D4AF72]/35 py-3 px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[11px] tracking-[0.14em] uppercase">
-          <span>Vadakovai Showroom, Coimbatore</span>
-          <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
-          <span>22K Gold-Tone &amp; Jadau Kundan</span>
-          <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
-          <span>Bangles, Rings, Chains &amp; Anklets</span>
-          <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
-          <span>Bespoke Bridal Ornaments</span>
-        </div>
+      <div className="bg-[#033D2E] text-[#FAF8F2] border-b border-[#D4AF72]/35 py-3 px-4">
+        <Reveal>
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[11px] tracking-[0.14em] uppercase">
+            <span>{BUSINESS_INFO.brandFullHeader}</span>
+            <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
+            <span>Bridal Imitation Jewellery Showroom</span>
+            <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
+            <span>Video Call Booking Available</span>
+            <span className="text-[#D4AF72]" aria-hidden="true">✦</span>
+            <span>Salem, Tamil Nadu, India</span>
+          </div>
+        </Reveal>
       </div>
 
       {/* 2. Split "LATEST Designs" Showcase + Interactive 4-Card Carousel */}
@@ -486,7 +569,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left Editorial Poster Card with Crisp Stationery Inset */}
-            <div className="lg:col-span-4 relative min-h-[340px] overflow-hidden border border-[#D4AF72]/55 bg-[#FFFFFF] flex flex-col justify-end p-5">
+            <Reveal className="lg:col-span-4 relative min-h-[340px] overflow-hidden border border-[#D4AF72]/55 bg-[#FFFFFF] flex flex-col justify-end p-5">
               <img
                 src={ASSETS.jewelleryBridalChoker}
                 alt="Latest Bridal Ornaments and Temple Choker Collection"
@@ -507,30 +590,32 @@ export const HomePage: React.FC = () => {
                   Browse All Latest Arrivals <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </div>
+            </Reveal>
 
             {/* Right 4-Card Interactive Carousel */}
             <div className="lg:col-span-8 flex flex-col justify-between gap-5 text-[#242424]">
-              <Reveal>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {visibleLatest.map((item) => {
-                    const wishlisted = isWishlisted(item.id);
-                    return (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                {visibleLatest.map((item, idx) => {
+                  const wishlisted = isWishlisted(item.id);
+                  return (
+                    <Reveal key={idx} delayMs={idx * 65} className="h-full">
                       <article
-                        key={item.id}
-                        className="group bg-[#FFFFFF] border border-[#D4AF72]/30 flex flex-col overflow-hidden hover:border-[#D4AF72] hover:-translate-y-1 hover:shadow-[0_20px_42px_-16px_rgba(3,61,46,0.22)] transition-all duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        className="group h-full rounded-xl bg-[#FFFFFF] border border-[#D4AF72]/35 flex flex-col overflow-hidden hover:border-[#D4AF72] hover:-translate-y-1 hover:shadow-[0_16px_36px_-16px_rgba(3,61,46,0.22)] transition-all duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                       >
-                        <div className="relative aspect-square bg-[#FAF8F2] overflow-hidden">
-                          <Link to={`/shop/${item.slug}`} className="block w-full h-full">
+                        <div className="relative w-full aspect-square max-h-[170px] sm:max-h-[195px] bg-[#FAF8F2] border-b border-[#D4AF72]/20 p-3 flex items-center justify-center overflow-hidden shrink-0">
+                          <Link
+                            to={`/shop/${item.slug}`}
+                            className="w-full h-full flex items-center justify-center overflow-hidden"
+                          >
                             <ProductMedia
                               image={item.image}
                               name={item.name}
-                              imageFocus={item.imageFocus}
-                              className="w-full h-full object-cover transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                              imageFocus="object-center"
+                              className="w-full h-full max-h-full object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
                             />
                           </Link>
                           {item.discountLabel && (
-                            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#FFFFFF]/95 border border-[#D4AF72]/50 text-[10px] font-medium text-[#064E3B]">
+                            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FFFFFF]/95 border border-[#D4AF72]/50 text-[9px] font-semibold text-[#064E3B]">
                               {item.discountLabel}
                             </span>
                           )}
@@ -544,9 +629,9 @@ export const HomePage: React.FC = () => {
                               toggleWishlist(item.id, item.name);
                             }}
                             aria-label={`Save ${item.name} to wishlist`}
-                            className={`absolute top-2.5 right-2.5 w-7 h-7 inline-flex items-center justify-center bg-[#FFFFFF]/95 border transition-colors duration-200 ${
+                            className={`absolute top-2 right-2 w-7 h-7 rounded-full inline-flex items-center justify-center bg-[#FFFFFF]/95 border transition-colors duration-200 ${
                               wishlisted
-                                ? 'text-[#0B6B50] border-[#0B6B50]/40'
+                                ? 'text-[#0B6B50] border-[#0B6B50]/45'
                                 : 'text-[#242424] border-[#D4AF72]/35 hover:text-[#064E3B]'
                             }`}
                           >
@@ -558,19 +643,28 @@ export const HomePage: React.FC = () => {
                             />
                           </button>
                         </div>
-                        <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                        <div className="p-3 sm:p-3.5 space-y-2 flex-1 flex flex-col justify-between">
                           <div className="space-y-1">
+                            <span
+                              className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-sm ${
+                                item.inStock
+                                  ? 'bg-[#ECFDF5] text-[#065F46]'
+                                  : 'bg-[#FEF2F2] text-[#991B1B]'
+                              }`}
+                            >
+                              {item.inStock ? 'In Stock' : 'Out of Stock'}
+                            </span>
                             <Link
                               to={`/shop/${item.slug}`}
-                              className="font-serif text-[15px] leading-snug text-[#242424] hover:text-[#064E3B] line-clamp-1 block"
+                              className="font-serif text-[15px] leading-snug text-[#242424] hover:text-[#064E3B] line-clamp-2 min-h-[2.3rem] block"
                             >
                               {item.name}
                             </Link>
                             <div className="flex items-baseline gap-2">
-                              <p className="text-xs font-semibold tabular-nums text-[#242424]">
+                              <p className="text-xs font-semibold tabular-nums text-[#064E3B]">
                                 {formatINR(item.price)}
                               </p>
-                              {item.originalPrice && (
+                              {item.originalPrice && item.originalPrice > item.price && (
                                 <p className="text-[11px] text-[#242424]/55 line-through tabular-nums">
                                   {formatINR(item.originalPrice)}
                                 </p>
@@ -580,16 +674,17 @@ export const HomePage: React.FC = () => {
                           <AddToCartButton
                             disabled={!item.inStock}
                             onAdd={() => addToCart(item, item.variants[0]?.id, 1, false)}
-                            className="w-full py-1.5 bg-[#064E3B] text-[#FFFFFF] text-[11px] font-medium hover:bg-[#0B6B50] transition-colors disabled:opacity-85"
+                            outOfStockLabel="Out of Stock"
+                            className="w-full py-2 rounded-lg bg-[#064E3B] text-[#FFFFFF] text-[11px] font-medium hover:bg-[#0B6B50] transition-colors disabled:opacity-85"
                           >
                             + Add to Cart
                           </AddToCartButton>
                         </div>
                       </article>
-                    );
-                  })}
-                </div>
-              </Reveal>
+                    </Reveal>
+                  );
+                })}
+              </div>
 
               <div className="flex items-center justify-between pt-1">
                 <div className="flex items-center gap-2">
@@ -633,10 +728,10 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Info & Royal Edit Controls */}
-            <div className="lg:col-span-4 space-y-6">
+            <Reveal className="lg:col-span-4 space-y-6">
               <div className="space-y-3">
                 <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
-                  Latest Arrivals · Poomagal Ornaments
+                  Latest Arrivals · {BUSINESS_INFO.brandName}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#242424] leading-tight">
                   Jadau Kundan &amp; Heritage Spotlight
@@ -664,11 +759,12 @@ export const HomePage: React.FC = () => {
                   <span className="text-lg font-semibold tabular-nums text-[#242424]">
                     {formatINR(activeRoyalItem.price)}
                   </span>
-                  {activeRoyalItem.originalPrice && (
-                    <span className="text-xs text-[#242424]/55 line-through tabular-nums">
-                      {formatINR(activeRoyalItem.originalPrice)}
-                    </span>
-                  )}
+                  {activeRoyalItem.originalPrice &&
+                    activeRoyalItem.originalPrice > activeRoyalItem.price && (
+                      <span className="text-xs text-[#242424]/55 line-through tabular-nums">
+                        {formatINR(activeRoyalItem.originalPrice)}
+                      </span>
+                    )}
                   {activeRoyalItem.discountLabel && (
                     <span className="bg-[#0B6B50] text-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-medium">
                       {activeRoyalItem.discountLabel}
@@ -707,15 +803,15 @@ export const HomePage: React.FC = () => {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
             {/* Center Animated Double-Framed Spotlight */}
-            <div className="lg:col-span-4">
+            <Reveal delayMs={80} className="lg:col-span-4">
               <Link
                 to={`/shop/${activeRoyalItem.slug}`}
                 className="block p-3 bg-[#FFFFFF] border border-[#D4AF72]/55 luxury-shadow group"
               >
-                <div className="aspect-square overflow-hidden border border-[#D4AF72]/30 relative bg-[#FAF8F2]">
+                <div className="aspect-square max-h-[340px] mx-auto overflow-hidden border border-[#D4AF72]/30 relative bg-[#FAF8F2] p-4 flex items-center justify-center">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeRoyalItem.id}
@@ -723,52 +819,52 @@ export const HomePage: React.FC = () => {
                       animate={{opacity: 1, scale: 1}}
                       exit={{opacity: 0.3}}
                       transition={{duration: 0.35}}
-                      className="w-full h-full"
+                      className="w-full h-full flex items-center justify-center"
                     >
                       <ProductMedia
                         image={activeRoyalItem.image}
                         name={activeRoyalItem.name}
-                        imageFocus={activeRoyalItem.imageFocus}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        imageFocus="object-center"
+                        className="w-full h-full max-h-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     </motion.div>
                   </AnimatePresence>
                 </div>
               </Link>
-            </div>
+            </Reveal>
 
             {/* Right Curated Edit Quick-Add Stack */}
             <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center justify-between text-xs pb-2 border-b border-[#D4AF72]/30">
+              <Reveal className="flex items-center justify-between text-xs pb-2 border-b border-[#D4AF72]/30">
                 <span className="font-medium tracking-wider uppercase text-[#0B6B50]">
                   Curated Edit
                 </span>
                 <span className="text-[#242424]/70">Tap piece to preview or add</span>
-              </div>
+              </Reveal>
 
               <div className="space-y-3">
-                {curatedSideList.map((item) => {
+                {curatedSideList.map((item, idx) => {
                   const listIndex = royalEditItems.findIndex((r) => r.id === item.id);
                   const isFocused = item.id === activeRoyalItem.id;
                   return (
-                    <div
-                      key={item.id}
-                      className={`p-3 flex items-center gap-3.5 border transition-colors ${
-                        isFocused
-                          ? 'bg-[#FFFFFF] border-[#064E3B] shadow-sm'
-                          : 'bg-[#FFFFFF]/85 border-[#D4AF72]/30 hover:border-[#D4AF72]'
-                      }`}
-                    >
+                    <Reveal key={item.id} delayMs={idx * 55}>
+                      <div
+                        className={`p-3 flex items-center gap-3.5 border transition-colors ${
+                          isFocused
+                            ? 'bg-[#FFFFFF] border-[#064E3B] shadow-sm'
+                            : 'bg-[#FFFFFF]/85 border-[#D4AF72]/30 hover:border-[#D4AF72]'
+                        }`}
+                      >
                       <button
                         type="button"
                         onClick={() => listIndex >= 0 && setRoyalIdx(listIndex)}
                         aria-label={`Preview ${item.name}`}
-                        className="w-16 h-16 shrink-0 bg-[#FAF8F2] border border-[#D4AF72]/30 overflow-hidden"
+                        className="w-16 h-16 shrink-0 rounded-lg bg-[#FAF8F2] border border-[#D4AF72]/30 p-1.5 flex items-center justify-center overflow-hidden"
                       >
                         <ProductMedia
                           image={item.image}
                           name={item.name}
-                          imageFocus={item.imageFocus}
+                          className="w-full h-full object-contain"
                         />
                       </button>
                       <div className="flex-1 min-w-0 space-y-1">
@@ -782,7 +878,7 @@ export const HomePage: React.FC = () => {
                           <span className="font-semibold text-[#242424]">
                             {formatINR(item.price)}
                           </span>
-                          {item.originalPrice && (
+                          {item.originalPrice && item.originalPrice > item.price && (
                             <span className="text-[#242424]/55 line-through text-[11px]">
                               {formatINR(item.originalPrice)}
                             </span>
@@ -797,6 +893,7 @@ export const HomePage: React.FC = () => {
                         </AddToCartButton>
                       </div>
                     </div>
+                    </Reveal>
                   );
                 })}
               </div>
@@ -818,7 +915,7 @@ export const HomePage: React.FC = () => {
       {/* 4. SIGNATURE Poomagal Experience: Curate & Shop the Complete Ornament Suite */}
       <section className="py-16 lg:py-24 bg-[#064E3B] text-[#FAF8F2] border-b border-[#D4AF72]/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#D4AF72]/30 pb-6">
+          <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#D4AF72]/30 pb-6">
             <div className="space-y-2 max-w-2xl">
               <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] inline-flex items-center gap-1.5 font-medium">
                 <Sparkles className="w-3.5 h-3.5 text-[#D4AF72]" />
@@ -848,11 +945,11 @@ export const HomePage: React.FC = () => {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Showcase & Collection Link */}
-            <div className="lg:col-span-6 relative">
+            <Reveal delayMs={60} className="lg:col-span-6 relative">
               <Link
                 to={activeLook.collectionTo}
                 className="group block aspect-[4/4.3] bg-[#FFFFFF] border border-[#D4AF72]/60 p-3 luxury-shadow hover:border-[#D4AF72] transition-colors"
@@ -884,33 +981,33 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
               </Link>
-            </div>
+            </Reveal>
 
             {/* Right Coordinated Ornaments Breakdown */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-2">
+              <Reveal className="space-y-2">
                 <h3 className="font-serif text-2xl text-[#FFFFFF]">
                   {activeLook.lookTitle} &amp; Coordinated Adornments
                 </h3>
                 <p className="text-sm text-[#FAF8F2]/85 leading-relaxed">
                   {activeLook.lookSubtitle}
                 </p>
-              </div>
+              </Reveal>
 
               <div className="space-y-3 text-[#242424]">
-                {activeLookProducts.map((prod) => (
-                  <div
-                    key={prod.id}
-                    className="p-3.5 bg-[#FFFFFF] border border-[#D4AF72]/40 flex items-center gap-4 hover:border-[#D4AF72] transition-colors"
-                  >
+                {activeLookProducts.map((prod, idx) => (
+                  <Reveal key={prod.id} delayMs={idx * 60}>
+                    <div
+                      className="p-3.5 bg-[#FFFFFF] border border-[#D4AF72]/40 flex items-center gap-4 hover:border-[#D4AF72] transition-colors"
+                    >
                     <Link
                       to={`/shop/${prod.slug}`}
-                      className="w-20 h-20 shrink-0 bg-[#FAF8F2] border border-[#D4AF72]/30 overflow-hidden"
+                      className="w-20 h-20 shrink-0 rounded-lg bg-[#FAF8F2] border border-[#D4AF72]/30 p-1.5 flex items-center justify-center overflow-hidden"
                     >
                       <ImageWithFallback
                         src={prod.image}
                         alt={prod.name}
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-contain object-center"
                       />
                     </Link>
                     <div className="flex-1 min-w-0">
@@ -934,7 +1031,8 @@ export const HomePage: React.FC = () => {
                     >
                       + Cart
                     </AddToCartButton>
-                  </div>
+                    </div>
+                  </Reveal>
                 ))}
               </div>
 
@@ -974,32 +1072,33 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-              {SHOP_BY_TYPE.map((tile) => (
-                <Link
-                  key={tile.label}
-                  to={tile.to}
-                  className="group text-center space-y-3"
-                >
-                  <div className="aspect-square bg-[#FFFFFF] border border-[#D4AF72]/35 overflow-hidden p-1.5 transition-all duration-300 group-hover:border-[#064E3B] group-hover:-translate-y-1 luxury-shadow">
-                    <div className="w-full h-full overflow-hidden">
-                      <ImageWithFallback
-                        src={tile.image}
-                        alt={tile.label}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
+              {SHOP_BY_TYPE.map((tile, idx) => (
+                <Reveal key={tile.label} delayMs={idx * 45}>
+                  <Link
+                    to={tile.to}
+                    className="group block text-center space-y-3"
+                  >
+                    <div className="aspect-square bg-[#FFFFFF] border border-[#D4AF72]/35 overflow-hidden p-1.5 transition-all duration-300 group-hover:border-[#064E3B] group-hover:-translate-y-1 luxury-shadow">
+                      <div className="w-full h-full overflow-hidden">
+                        <ImageWithFallback
+                          src={tile.image}
+                          alt={tile.label}
+                          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <p className="font-serif text-lg text-[#242424] group-hover:text-[#064E3B]">
-                    {tile.label}
-                  </p>
-                </Link>
+                    <p className="font-serif text-lg text-[#242424] group-hover:text-[#064E3B]">
+                      {tile.label}
+                    </p>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </Reveal>
 
           {/* Shop Our Earrings (4 distinct silhouettes) */}
           <div className="space-y-8">
-            <div className="flex items-end justify-between border-b border-[#D4AF72]/25 pb-4">
+            <Reveal className="flex items-end justify-between border-b border-[#D4AF72]/25 pb-4">
               <div>
                 <p className="text-xs tracking-[0.15em] uppercase text-[#0B6B50] font-medium">
                   Signature Silhouettes
@@ -1014,34 +1113,35 @@ export const HomePage: React.FC = () => {
               >
                 All Earrings
               </Link>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-              {EARRING_SUBCATEGORIES.map((ear) => (
-                <Link
-                  key={ear.label}
-                  to={ear.to}
-                  className="group relative aspect-[4/3] border border-[#D4AF72]/35 overflow-hidden bg-[#FFFFFF] hover:border-[#064E3B] transition-colors"
-                >
-                  <ImageWithFallback
-                    src={ear.image}
-                    alt={ear.label}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
-                    <p className="text-[10px] tracking-wider uppercase text-[#D4AF72]">
-                      {ear.subtitle}
-                    </p>
-                    <p className="font-serif text-xl">{ear.label}</p>
-                  </div>
-                </Link>
+              {EARRING_SUBCATEGORIES.map((ear, idx) => (
+                <Reveal key={ear.label} delayMs={idx * 55}>
+                  <Link
+                    to={ear.to}
+                    className="group block relative aspect-[4/3] border border-[#D4AF72]/35 overflow-hidden bg-[#FFFFFF] hover:border-[#064E3B] transition-colors"
+                  >
+                    <ImageWithFallback
+                      src={ear.image}
+                      alt={ear.label}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
+                      <p className="text-[10px] tracking-wider uppercase text-[#D4AF72]">
+                        {ear.subtitle}
+                      </p>
+                      <p className="font-serif text-xl">{ear.label}</p>
+                    </div>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </div>
 
           {/* Shop By Necklaces & Chains (4 distinct styles) */}
           <div className="space-y-8">
-            <div className="flex items-end justify-between border-b border-[#D4AF72]/25 pb-4">
+            <Reveal className="flex items-end justify-between border-b border-[#D4AF72]/25 pb-4">
               <div>
                 <p className="text-xs tracking-[0.15em] uppercase text-[#0B6B50] font-medium">
                   Discover Our Collection
@@ -1056,25 +1156,26 @@ export const HomePage: React.FC = () => {
               >
                 All Necklaces
               </Link>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-              {NECKLACE_SHOWCASE.map((neck) => (
-                <Link
-                  key={neck.title}
-                  to={neck.to}
-                  className="group relative aspect-[3/4] border border-[#D4AF72]/35 overflow-hidden bg-[#FFFFFF] hover:border-[#064E3B] transition-colors"
-                >
-                  <ImageWithFallback
-                    src={neck.image}
-                    alt={neck.title}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
-                    <p className="text-[11px] text-[#D4AF72]">{neck.subtitle}</p>
-                    <p className="font-serif text-xl">{neck.title}</p>
-                  </div>
-                </Link>
+              {NECKLACE_SHOWCASE.map((neck, idx) => (
+                <Reveal key={neck.title} delayMs={idx * 55}>
+                  <Link
+                    to={neck.to}
+                    className="group block relative aspect-[3/4] border border-[#D4AF72]/35 overflow-hidden bg-[#FFFFFF] hover:border-[#064E3B] transition-colors"
+                  >
+                    <ImageWithFallback
+                      src={neck.image}
+                      alt={neck.title}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
+                      <p className="text-[11px] text-[#D4AF72]">{neck.subtitle}</p>
+                      <p className="font-serif text-xl">{neck.title}</p>
+                    </div>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -1142,7 +1243,7 @@ export const HomePage: React.FC = () => {
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="space-y-3 max-w-2xl">
               <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] font-medium">
-                Poomagal Ornaments · Coimbatore
+                {BUSINESS_INFO.brandFullHeader}
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium leading-tight text-[#FFFFFF]">
                 Curated Ornament Collections for{' '}
@@ -1158,20 +1259,19 @@ export const HomePage: React.FC = () => {
             </Link>
           </Reveal>
 
-          <Reveal delayMs={60}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
             {SIGNATURE_COLLECTIONS.map((col, idx) => (
-              <article
-                key={col.id}
-                className="group flex flex-col bg-[#FFFFFF] border border-[#D4AF72]/35 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF72] hover:shadow-[0_22px_44px_-18px_rgba(3,61,46,0.12)] rounded-t-[180px] overflow-hidden"
-              >
+              <Reveal key={col.id} delayMs={idx * 85} className="h-full">
+                <article
+                  className="group h-full flex flex-col bg-[#FFFFFF] border border-[#D4AF72]/35 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF72] hover:shadow-[0_22px_44px_-18px_rgba(3,61,46,0.12)] rounded-t-[180px] overflow-hidden"
+                >
                 <Link
                   to={col.to}
                   className="block bg-[#FAF8F2] overflow-hidden relative aspect-[4/4.2] m-3 mb-0 rounded-t-[170px]"
                 >
                   <ImageWithFallback
                     src={col.image}
-                    alt={`${col.title} — Poomagal Ornaments`}
+                    alt={`${col.title} — VILVAH BRIDAL JEWELLERY`}
                     fallbackTitle={col.title}
                     className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${
                       col.imageFocus ?? 'object-center'
@@ -1209,18 +1309,18 @@ export const HomePage: React.FC = () => {
                     </Link>
                   </div>
                 </div>
-              </article>
+                </article>
+              </Reveal>
             ))}
-            </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* 7. Dark Emerald Couture Chapter: Heritage Craftsmanship & Wrist/Chain Edit */}
-      <section className="py-16 lg:py-24 bg-[#033D2E] text-[#FAF8F2]">
+      <section ref={promoSectionRef} className="py-16 lg:py-24 bg-[#033D2E] text-[#FAF8F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-4">
+            <Reveal className="lg:col-span-6 space-y-4">
               <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72]">
                 Temple Nakshi &amp; Jadau Craftsmanship
               </p>
@@ -1245,16 +1345,18 @@ export const HomePage: React.FC = () => {
                   Shop Gold Bangles
                 </Link>
               </div>
-            </div>
-            <div className="lg:col-span-6">
+            </Reveal>
+            <Reveal delayMs={90} className="lg:col-span-6">
               <div className="aspect-[4/3] overflow-hidden border border-[#D4AF72]/50 bg-[#FFFFFF] p-2">
-                <ImageWithFallback
-                  src={ASSETS.jewelleryTempleGoldBangles}
-                  alt="22K Temple Gold Nakshi carved bangles with ruby and emerald kemp details"
-                  className="w-full h-full object-cover object-center"
-                />
+                <div ref={promoParallaxRef} className="w-full h-full will-change-transform">
+                  <ImageWithFallback
+                    src={ASSETS.jewelleryTempleGoldBangles}
+                    alt="22K Temple Gold Nakshi carved bangles with ruby and emerald kemp details"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
 
           <Reveal>
@@ -1276,9 +1378,9 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-[#242424]">
-              {wristAndChainHighlights.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 text-[#242424]">
+              {wristAndChainHighlights.map((product, idx) => (
+                <ProductCard key={product.id} product={product} staggerIndex={idx} />
               ))}
             </div>
             </div>
@@ -1291,59 +1393,60 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
             <div className="lg:col-span-6 space-y-8">
-              <div className="space-y-3">
+              <Reveal className="space-y-3">
                 <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
-                  Why Choose Poomagal Ornaments
+                  Why Choose {BUSINESS_INFO.brandName}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#242424]">
                   Intentional Craftsmanship in Every Piece
                 </h2>
-              </div>
+              </Reveal>
 
               <div className="divide-y divide-[#D4AF72]/25 border-y border-[#D4AF72]/25">
-                {WHY_CHOOSE_PILLARS.map((pillar) => (
-                  <div key={pillar.title} className="py-5 space-y-1.5">
+                {WHY_CHOOSE_PILLARS.map((pillar, idx) => (
+                  <Reveal key={pillar.title} delayMs={idx * 55} className="py-5 space-y-1.5">
                     <h3 className="font-serif text-xl font-medium text-[#242424]">
                       {pillar.title}
                     </h3>
                     <p className="text-sm text-[#242424]/75 leading-relaxed">
                       {pillar.detail}
                     </p>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
 
             <div className="lg:col-span-6 space-y-6">
-              <div className="space-y-3">
+              <Reveal className="space-y-3">
                 <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
                   Loved by Our Patrons
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#242424]">
-                  Words from Coimbatore Celebrations
+                  Words from Tamil Nadu Celebrations
                 </h2>
-              </div>
+              </Reveal>
 
               <div className="space-y-4">
-                {TESTIMONIALS.map((t) => (
-                  <blockquote
-                    key={t.id}
-                    className="p-6 bg-[#FFFFFF] border border-[#D4AF72]/35 space-y-3"
-                  >
-                    <Quote className="w-5 h-5 text-[#D4AF72]" strokeWidth={1.5} />
-                    <p className="font-serif text-xl leading-relaxed text-[#242424]">
-                      “{t.quote}”
-                    </p>
-                    <footer className="pt-2 flex flex-wrap items-center gap-2 text-xs text-[#242424]/70">
-                      <span className="font-medium text-[#064E3B]">
-                        {t.clientName}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{t.collectionName}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{t.location}</span>
-                    </footer>
-                  </blockquote>
+                {TESTIMONIALS.map((t, idx) => (
+                  <Reveal key={t.id} delayMs={idx * 75}>
+                    <blockquote
+                      className="p-6 bg-[#FFFFFF] border border-[#D4AF72]/35 space-y-3"
+                    >
+                      <Quote className="w-5 h-5 text-[#D4AF72]" strokeWidth={1.5} />
+                      <p className="font-serif text-xl leading-relaxed text-[#242424]">
+                        “{t.quote}”
+                      </p>
+                      <footer className="pt-2 flex flex-wrap items-center gap-2 text-xs text-[#242424]/70">
+                        <span className="font-medium text-[#064E3B]">
+                          {t.clientName}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{t.collectionName}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{t.location}</span>
+                      </footer>
+                    </blockquote>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -1355,7 +1458,7 @@ export const HomePage: React.FC = () => {
       <section className="py-16 lg:py-24 bg-[#064E3B] text-[#FAF8F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
                 <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] font-medium">
                   Jewellery Lookbook
@@ -1371,106 +1474,121 @@ export const HomePage: React.FC = () => {
                 Explore Lookbook
                 <ArrowRight className="w-4 h-4" />
               </Link>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {previewGallery.map((item) => (
-                <Link
-                  key={item.id}
-                  to="/gallery"
-                  className="group relative aspect-[3/4] overflow-hidden bg-[#FFFFFF] p-1.5 border border-[#D4AF72]/45 hover:border-[#D4AF72] transition-colors"
-                >
-                  <div className="w-full h-full overflow-hidden relative">
-                    <ImageWithFallback
-                      src={item.image}
-                      alt={item.title}
-                      className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${
-                        item.imageFocus ?? 'object-center'
-                      }`}
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
-                      <p className="text-[11px] text-[#D4AF72]">{item.category}</p>
-                      <p className="font-serif text-lg leading-snug">{item.title}</p>
+              {previewGallery.map((item, idx) => (
+                <Reveal key={item.id} delayMs={idx * 65}>
+                  <Link
+                    to="/gallery"
+                    className="group block relative aspect-[3/4] overflow-hidden bg-[#FFFFFF] p-1.5 border border-[#D4AF72]/45 hover:border-[#D4AF72] transition-colors"
+                  >
+                    <div className="w-full h-full overflow-hidden relative">
+                      <ImageWithFallback
+                        src={item.image}
+                        alt={item.title}
+                        className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 ${
+                          item.imageFocus ?? 'object-center'
+                        }`}
+                      />
+                      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#242424]/82 via-[#242424]/28 to-transparent text-[#FFFFFF]">
+                        <p className="text-[11px] text-[#D4AF72]">{item.category}</p>
+                        <p className="font-serif text-lg leading-snug">{item.title}</p>
+                      </div>
                     </div>
-                  </div>
-                </Link>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </div>
 
+          {/* Video Call Booking Promotional Banner + Salem Showroom Card */}
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#D4AF72]/45 bg-[#FFFFFF] text-[#242424] luxury-shadow">
-            <div className="lg:col-span-7 p-8 sm:p-12 bg-[#0B6B50] text-[#FFFFFF] flex flex-col justify-between gap-8">
-              <div className="space-y-4">
-                <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72]">
-                  Custom Bridal &amp; Trousseau Curation
-                </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#FFFFFF] leading-tight">
-                  Curate Your Wedding &amp; Festive Ornament Suite
-                </h2>
-                <p className="text-sm sm:text-base text-[#FAF8F2]/85 max-w-xl leading-relaxed">
-                  Browse our online ornament collections with instant bag previews, or reach our Vadakovai showroom team on WhatsApp for bangle sizing and bridal set matching.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  to="/shop?category=Bridal%20Collection"
-                  className="inline-flex items-center justify-center px-7 py-3.5 bg-[#FFFFFF] text-[#064E3B] text-xs font-semibold tracking-wider uppercase hover:bg-[#FAF8F2] transition-colors whitespace-nowrap"
-                >
-                  Shop Bridal Ornaments
-                </Link>
-                <a
-                  href={BUSINESS_INFO.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 border border-[#D4AF72]/75 text-[#FFFFFF] text-xs font-medium hover:bg-[#0B6B50] transition-colors whitespace-nowrap"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#D4AF72]" />
-                  WhatsApp Concierge
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[#D4AF72]/30">
-              <div className="space-y-4">
-                <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
-                  Visit Our Showroom
-                </p>
-                <h3 className="font-serif text-2xl text-[#242424]">
-                  {BUSINESS_INFO.brandName}
-                </h3>
-                <div className="space-y-3 text-sm text-[#242424]/75">
-                  <p className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-[#D4AF72] shrink-0 mt-1" />
-                    <span>{BUSINESS_INFO.fullAddress}</span>
+              <div className="lg:col-span-7 p-8 sm:p-12 bg-[#0B6B50] text-[#FFFFFF] flex flex-col justify-between gap-8">
+                <div className="space-y-4">
+                  <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] inline-flex items-center gap-2 font-medium">
+                    <Video className="w-4 h-4 text-[#D4AF72]" />
+                    {BUSINESS_INFO.videoCallLabel}
                   </p>
-                  <p className="flex items-center gap-3">
-                    <Phone className="w-4 h-4 text-[#D4AF72] shrink-0" />
-                    <a
-                      href={BUSINESS_INFO.phoneHref}
-                      className="text-[#064E3B] font-medium hover:underline underline-offset-4 tabular-nums"
-                    >
-                      {BUSINESS_INFO.phoneDisplay}
-                    </a>
+                  <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#FFFFFF] leading-tight">
+                    Can&apos;t Visit Our Showroom? Discover Your Favourite Bridal Jewellery Through a Video Call!
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#FAF8F2]/85 max-w-xl leading-relaxed">
+                    Connect live with our bridal imitation jewellery specialists in Salem, Tamil Nadu to view temple chokers, bridal harams, bangles, rings, and earrings up close before ordering.
                   </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={BUSINESS_INFO.phoneHref}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#FFFFFF] text-[#064E3B] text-xs font-semibold tracking-wider uppercase hover:bg-[#FAF8F2] transition-colors whitespace-nowrap"
+                  >
+                    <Video className="w-4 h-4 text-[#064E3B]" />
+                    Book a Video Call
+                  </a>
+                  <a
+                    href={BUSINESS_INFO.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 border border-[#D4AF72]/75 text-[#FFFFFF] text-xs font-medium hover:bg-[#064E3B] transition-colors whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#D4AF72]" />
+                    WhatsApp ({BUSINESS_INFO.phoneDisplay})
+                  </a>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#D4AF72]/25 flex items-center justify-between gap-4">
-                <Link
-                  to="/contact"
-                  className="text-xs font-medium text-[#064E3B] underline underline-offset-4 hover:text-[#0B6B50]"
-                >
-                  Showroom Map &amp; Directions
-                </Link>
-                <a
-                  href={BUSINESS_INFO.phoneHref}
-                  className="text-xs font-medium text-[#0B6B50] hover:text-[#064E3B]"
-                >
-                  Call Showroom
-                </a>
+              <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-between gap-6 border-t lg:border-t-0 lg:border-l border-[#D4AF72]/30">
+                <div className="space-y-4">
+                  <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
+                    Official Showroom Details
+                  </p>
+                  <h3 className="font-serif text-2xl text-[#242424]">
+                    {BUSINESS_INFO.brandFullHeader}
+                  </h3>
+                  <p className="text-xs text-[#242424]/70 leading-relaxed">
+                    {BUSINESS_INFO.tagline}
+                  </p>
+                  <div className="space-y-3 text-sm text-[#242424]/80 pt-1">
+                    <p className="flex items-start gap-3">
+                      <MapPin className="w-4 h-4 text-[#D4AF72] shrink-0 mt-1" />
+                      <span>{BUSINESS_INFO.locationLabel}</span>
+                    </p>
+                    <p className="flex items-center gap-3">
+                      <Phone className="w-4 h-4 text-[#D4AF72] shrink-0" />
+                      <a
+                        href={BUSINESS_INFO.phoneHref}
+                        className="text-[#064E3B] font-semibold hover:underline underline-offset-4 tabular-nums"
+                      >
+                        {BUSINESS_INFO.phoneDisplay}
+                      </a>
+                    </p>
+                    <p className="flex items-center gap-3">
+                      <Video className="w-4 h-4 text-[#D4AF72] shrink-0" />
+                      <span>{BUSINESS_INFO.videoCallLabel}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-[#D4AF72]/25 flex flex-wrap items-center justify-between gap-3">
+                  <a
+                    href={BUSINESS_INFO.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] text-[#FFFFFF] text-xs font-medium hover:bg-[#0B6B50] transition-colors"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#D4AF72]" />
+                    Get Directions
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <a
+                    href={BUSINESS_INFO.phoneHref}
+                    className="text-xs font-medium text-[#064E3B] underline underline-offset-4 hover:text-[#0B6B50]"
+                  >
+                    Call Now: {BUSINESS_INFO.phoneDisplay}
+                  </a>
+                </div>
               </div>
-            </div>
             </div>
           </Reveal>
         </div>
