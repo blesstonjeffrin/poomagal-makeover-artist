@@ -10,9 +10,9 @@
       "subtitle": "Handcrafted Peacock Kundan · Openable Screw-Clasp Kadas",
       "description": "Pair of heirloom-inspired kundan kadas accented with carved peacock motifs, alternating ruby and emerald cabochons, and delicate seed-pearl borders.",
       "ritualNote": "Available in standard 2-4, 2-6, and 2-8 wrist sizes with an openable screw-lock hinge.",
-      "price": 2800,
+      "price": 2763,
       "originalPrice": 3250,
-      "discountLabel": "Save ₹450",
+      "discountLabel": "15% Off",
       "tag": "Pair of 2",
       "image": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
       "secondaryImage": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
@@ -57,14 +57,14 @@
       "inStock": true,
       "isNewArrival": false,
       "featured": true,
-      "discountPercent": 14,
+      "discountPercent": 15,
       "images": [
         "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
         "/src/assets/images/jewellery_temple_gold_bangles.jpg"
       ],
       "stockQuantity": 18,
-      "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "status": "inactive",
+      "updatedAt": "2026-12-12T06:01:39.225Z"
     },
     {
       "id": "jwl-20",
@@ -1585,9 +1585,9 @@
       "subtitle": "Coordinated Side Passa & Center Maangtikka",
       "description": "Coordinated side-swept pearl passa fan and center crescent maangtikka finished with hand-set kundan mirrors and soft pearl tassels.",
       "ritualNote": "Includes matching bangle & ring pairing accents for cohesive festive dressing.",
-      "price": 2650,
+      "price": 2635,
       "originalPrice": 3100,
-      "discountLabel": "Save ₹450",
+      "discountLabel": "15% Off",
       "tag": "2-Piece Hair Ornament",
       "image": "/src/assets/images/jewellery_bridal_handpiece_1796380519524.jpg",
       "secondaryImage": "/src/assets/images/jewellery_polki_maangtikka_1796378766106.jpg",
@@ -1626,7 +1626,7 @@
       ],
       "stockQuantity": 0,
       "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "updatedAt": "2026-12-12T05:30:57.026Z"
     }
   ],
   "categories": [
@@ -1696,6 +1696,34 @@
     }
   ],
   "recentUpdates": [
+    {
+      "id": "log-3ac8d920",
+      "action": "updated",
+      "title": "Updated Bridal Jadau Kundan & Pearl Bangles (Pair)",
+      "details": "₹2,763 (15% off) · Stock 18 · inactive",
+      "timestamp": "2026-12-12T06:01:39.225Z"
+    },
+    {
+      "id": "log-712abb0a",
+      "action": "updated",
+      "title": "Updated Bridal Jadau Kundan & Pearl Bangles (Pair)",
+      "details": "₹2,763 (15% off) · Stock 18 · active",
+      "timestamp": "2026-12-12T06:01:35.569Z"
+    },
+    {
+      "id": "log-0be6d0c4",
+      "action": "updated",
+      "title": "Updated Bridal Jadau Kundan & Pearl Bangles (Pair)",
+      "details": "₹2,795 (14% off) · Stock 18 · active",
+      "timestamp": "2026-12-12T05:40:59.042Z"
+    },
+    {
+      "id": "log-8a46da87",
+      "action": "updated",
+      "title": "Updated Imperial Kundan Passa & Tikka Duo",
+      "details": "₹2,635 (15% off) · Stock 0 · active",
+      "timestamp": "2026-12-12T05:30:57.045Z"
+    },
     {
       "id": "log-seed",
       "action": "updated",

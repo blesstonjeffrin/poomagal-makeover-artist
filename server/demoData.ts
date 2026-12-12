@@ -93,7 +93,7 @@ export function getDemoDb(): DemoStoreDatabase {
   }
 }
 
-function saveDemoDb(db: DemoStoreDatabase): void {
+export function saveDemoDb(db: DemoStoreDatabase): void {
   demoCache = db;
   const tmp = `${DEMO_STORE_FILE}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');

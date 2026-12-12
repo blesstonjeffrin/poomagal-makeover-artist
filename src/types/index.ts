@@ -64,6 +64,15 @@ export interface ProductUpdateLog {
   timestamp: string;
 }
 
+export interface ComboCartIncludedItem {
+  productId: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+  slug: string;
+}
+
 export interface CartItem {
   productId: string;
   slug: string;
@@ -76,6 +85,35 @@ export interface CartItem {
   variantName: string;
   swatchHex: string;
   quantity: number;
+  itemType?: 'product' | 'combo';
+  comboId?: string;
+  comboItems?: ComboCartIncludedItem[];
+  comboDiscountLabel?: string;
+  comboSavingsPerUnit?: number;
+}
+
+export type ComboDiscountType = 'percentage' | 'fixed';
+
+export interface ComboProductEntry {
+  productId: string;
+  quantity: number;
+}
+
+export interface ComboOffer {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  items: ComboProductEntry[];
+  discountType: ComboDiscountType;
+  discountValue: number;
+  startDate: string; // YYYY-MM-DD (Asia/Kolkata)
+  expiryDate: string; // YYYY-MM-DD (Asia/Kolkata)
+  stockQuantity?: number;
+  active: boolean;
+  isSample?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type OrderStatus =

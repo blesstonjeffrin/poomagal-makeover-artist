@@ -5,8 +5,10 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
+  Database,
   Download,
   Eye,
+  FlaskConical,
   PackageCheck,
   Printer,
   RefreshCw,
@@ -15,6 +17,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-react';
 import type {
@@ -178,6 +181,45 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     onConfirm: () => Promise<void>;
   } | null>(null);
 
+  // Sample Demo Orders state (strictly isolated from live store.json orders)
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoCount, setDemoCount] = useState(0);
+  const [demoActionLoading, setDemoActionLoading] = useState<string | null>(null);
+  const [initializedSource, setInitializedSource] = useState(false);
+
+  const checkDemoAndInitialSource = useCallback(async () => {
+    try {
+      const [demoRes, liveRes] = await Promise.all([
+        fetch('/api/admin/demo-sales/status', {cache: 'no-store'}),
+        fetch('/api/admin/orders?page=1&limit=1', {cache: 'no-store'}),
+      ]);
+      if (demoRes.status === 401 || liveRes.status === 401) return;
+      const demoData = (await demoRes.json()) as {
+        ok?: boolean;
+        hasDemoData?: boolean;
+        orderCount?: number;
+      };
+      const liveData = (await liveRes.json()) as {
+        ok?: boolean;
+        overview?: OrderOverviewCounts;
+      };
+      const count = Number(demoData.orderCount || 0);
+      setDemoCount(count);
+      const liveTotal = Number(liveData.overview?.totalOrders || 0);
+      if (liveTotal === 0 && count > 0) {
+        setDemoMode(true);
+      }
+    } catch {
+      // Ignore initialization check failures
+    } finally {
+      setInitializedSource(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkDemoAndInitialSource();
+  }, [checkDemoAndInitialSource]);
+
   const fetchOrders = useCallback(
     async (targetPage = page) => {
       setLoading(true);
@@ -189,6 +231,7 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
         if (paymentMethod !== 'all') params.set('paymentMethod', paymentMethod);
         if (startDate) params.set('startDate', startDate);
         if (endDate) params.set('endDate', endDate);
+        if (demoMode) params.set('demo', 'true');
         params.set('page', String(targetPage));
         params.set('limit', '10');
 
@@ -235,14 +278,79 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
       paymentMethod,
       startDate,
       endDate,
+      demoMode,
       onUnauthorized,
       onError,
     ]
   );
 
   useEffect(() => {
+    if (!initializedSource) return;
     void fetchOrders(1);
-  }, [search, orderStatus, paymentStatus, paymentMethod, startDate, endDate]);
+  }, [
+    initializedSource,
+    search,
+    orderStatus,
+    paymentStatus,
+    paymentMethod,
+    startDate,
+    endDate,
+    demoMode,
+  ]);
+
+  const handleGenerateSampleOrders = async () => {
+    setDemoActionLoading('generate');
+    try {
+      const res = await fetch('/api/admin/demo-sales/generate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+      });
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        orderCount?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? 'Failed to generate sample orders.');
+      }
+      setDemoCount(Number(data.orderCount || 32));
+      setDemoMode(true);
+      onSuccess(
+        `Generated ${data.orderCount ?? 32} sample orders for Order Management testing (live customer records untouched).`
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Unable to generate sample orders.');
+    } finally {
+      setDemoActionLoading(null);
+    }
+  };
+
+  const handleClearSampleOrders = async () => {
+    setDemoActionLoading('clear');
+    try {
+      const res = await fetch('/api/admin/demo-sales', {method: 'DELETE'});
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      const data = (await res.json()) as {ok?: boolean; error?: string};
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? 'Unable to clear sample orders.');
+      }
+      setDemoCount(0);
+      setDemoMode(false);
+      setSelectedDetail(null);
+      onSuccess('Sample test orders cleared cleanly.');
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Failed to clear sample orders.');
+    } finally {
+      setDemoActionLoading(null);
+    }
+  };
 
   const handleOpenDetail = async (orderId: string) => {
     setLoadingDetail(true);
@@ -250,9 +358,12 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     setTxnRefInput('');
     setStatusNote('');
     try {
-      const res = await fetch(`/api/admin/orders/${orderId}`, {
-        cache: 'no-store',
-      });
+      const res = await fetch(
+        `/api/admin/orders/${orderId}${demoMode ? '?demo=true' : ''}`,
+        {
+          cache: 'no-store',
+        }
+      );
       if (res.status === 401) {
         onUnauthorized();
         return;
@@ -303,7 +414,7 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     setUpdatingStatus(true);
     try {
       const res = await fetch(
-        `/api/admin/orders/${selectedDetail.order.id}/status`,
+        `/api/admin/orders/${selectedDetail.order.id}/status${demoMode ? '?demo=true' : ''}`,
         {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},
@@ -350,7 +461,7 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     setVerifyingPayment(true);
     try {
       const res = await fetch(
-        `/api/admin/orders/${selectedDetail.order.id}/verify-payment`,
+        `/api/admin/orders/${selectedDetail.order.id}/verify-payment${demoMode ? '?demo=true' : ''}`,
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -394,7 +505,7 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     setProcessingRefund(true);
     try {
       const res = await fetch(
-        `/api/admin/orders/${selectedDetail.order.id}/refund`,
+        `/api/admin/orders/${selectedDetail.order.id}/refund${demoMode ? '?demo=true' : ''}`,
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -474,6 +585,90 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
 
   return (
     <div className="space-y-6 animate-admin-in">
+      {/* Sample Orders Testing Bar */}
+      <div className="bg-[#FFFDF5] border border-[#C6A15B]/75 rounded-xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(2,44,34,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#022C22]">
+              <FlaskConical className="w-4 h-4 text-[#D97706]" />
+              Order Testing Dataset
+            </span>
+            {demoMode && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#D97706] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-wider">
+                DEMO DATA – NOT REAL ORDERS
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-[#77766F]">
+            {demoMode
+              ? `Viewing ${demoCount} isolated sample orders (paid, pending, failed, refunded across UPI, Card, Cash & Online). Real customer orders remain separate.`
+              : 'Viewing live customer orders from the showroom checkout. Switch to Sample Test Orders anytime for QA & invoice testing.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="inline-flex rounded-lg border border-[#E6E1D6] bg-[#FFFFFF] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setDemoMode(false);
+                setSelectedDetail(null);
+              }}
+              className={`px-3 py-1.5 rounded-md font-medium inline-flex items-center gap-1.5 transition-colors ${
+                !demoMode
+                  ? 'bg-[#064E3B] text-[#FFFFFF]'
+                  : 'text-[#77766F] hover:text-[#25251F]'
+              }`}
+            >
+              <Database className="w-3.5 h-3.5" />
+              Live Orders
+            </button>
+            <button
+              type="button"
+              disabled={demoCount === 0}
+              onClick={() => {
+                setDemoMode(true);
+                setSelectedDetail(null);
+              }}
+              className={`px-3 py-1.5 rounded-md font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
+                demoMode
+                  ? 'bg-[#D97706] text-[#FFFFFF]'
+                  : 'text-[#77766F] hover:text-[#25251F]'
+              }`}
+            >
+              <FlaskConical className="w-3.5 h-3.5" />
+              Sample Orders ({demoCount})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={demoActionLoading !== null}
+            onClick={() => void handleGenerateSampleOrders()}
+            className="px-3.5 py-2 rounded-lg bg-[#064E3B] hover:bg-[#022C22] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#C6A15B]" />
+            {demoActionLoading === 'generate'
+              ? 'Generating...'
+              : demoCount > 0
+              ? 'Reset Sample Orders'
+              : 'Generate 32 Sample Orders'}
+          </button>
+
+          {demoCount > 0 && (
+            <button
+              type="button"
+              disabled={demoActionLoading !== null}
+              onClick={() => void handleClearSampleOrders()}
+              className="px-3 py-2 rounded-lg border border-[#FECACA] bg-[#FFFFFF] text-[#991B1B] hover:bg-[#FEF2F2] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear Sample
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Primary Order Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {primaryKpis.map((card) => {
@@ -554,6 +749,8 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
               <option value="upi">UPI / QR Payment</option>
               <option value="card">Credit / Debit Card</option>
               <option value="cod">Pay on Delivery / Counter</option>
+              <option value="cash">Cash</option>
+              <option value="online">Online Payment</option>
             </select>
           </div>
         </div>

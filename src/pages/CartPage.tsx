@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowLeft, Minus, Plus, Tag, Trash2, X} from 'lucide-react';
+import {ArrowLeft, Layers, Minus, Plus, Tag, Trash2, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
 import {ProductMedia} from '../components/ProductMedia';
@@ -14,6 +14,7 @@ export const CartPage: React.FC = () => {
   const {
     cart,
     subtotal,
+    comboSavingsTotal,
     discountAmount,
     total,
     couponCode,
@@ -80,31 +81,56 @@ export const CartPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-[#242424]">
             <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D4AF72]/35 divide-y divide-[#D4AF72]/25">
-              {cart.map((item) => (
+              {cart.map((item) => {
+                const isCombo = item.itemType === 'combo';
+                return (
                 <div
                   key={`${item.productId}-${item.variantId}`}
                   className="p-5 sm:p-6 flex flex-col sm:flex-row gap-5"
                 >
-                  <Link
-                    to={`/shop/${item.slug}`}
-                    className="w-full sm:w-28 aspect-[4/3] sm:aspect-[3/4] bg-[#FAF8F2] border border-[#D4AF72]/30 shrink-0 overflow-hidden"
-                  >
-                    <ProductMedia
-                      image={item.image}
-                      name={item.name}
-                    />
-                  </Link>
+                  {isCombo ? (
+                    <div className="w-full sm:w-28 aspect-square bg-[#FAF8F2] border border-[#C6A15B]/55 p-2 flex items-center justify-center shrink-0 overflow-hidden">
+                      <ProductMedia
+                        image={item.image}
+                        name={item.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <Link
+                      to={`/shop/${item.slug}`}
+                      className="w-full sm:w-28 aspect-square bg-[#FAF8F2] border border-[#D4AF72]/30 p-2 flex items-center justify-center shrink-0 overflow-hidden"
+                    >
+                      <ProductMedia
+                        image={item.image}
+                        name={item.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </Link>
+                  )}
 
                   <div className="flex-1 flex flex-col justify-between gap-4">
                     <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <Link
-                          to={`/shop/${item.slug}`}
-                          className="font-serif text-2xl text-[#242424] hover:text-[#064E3B]"
-                        >
-                          {item.name}
-                        </Link>
-                        <div className="flex items-center gap-2 mt-1 text-xs text-[#242424]/70">
+                      <div className="space-y-1.5">
+                        {isCombo && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#064E3B] text-[#FFFFFF] text-[10px] font-semibold uppercase tracking-wider">
+                            <Layers className="w-3 h-3 text-[#D4AF72]" />
+                            Combo Offer · {item.comboDiscountLabel}
+                          </span>
+                        )}
+                        {isCombo ? (
+                          <h3 className="font-serif text-2xl text-[#242424]">
+                            {item.name}
+                          </h3>
+                        ) : (
+                          <Link
+                            to={`/shop/${item.slug}`}
+                            className="font-serif text-2xl text-[#242424] hover:text-[#064E3B] block"
+                          >
+                            {item.name}
+                          </Link>
+                        )}
+                        <div className="flex items-center gap-2 text-xs text-[#242424]/70">
                           <span
                             className="w-3 h-3 rounded-full border border-[#242424]/20"
                             style={{backgroundColor: item.swatchHex}}
@@ -113,13 +139,37 @@ export const CartPage: React.FC = () => {
                           <span aria-hidden="true">·</span>
                           <span className="tabular-nums">{formatINR(item.price)} each</span>
                         </div>
+
+                        {isCombo && item.comboItems && item.comboItems.length > 0 && (
+                          <div className="mt-2 p-3 rounded-lg bg-[#FAF8F2] border border-[#D4AF72]/35 space-y-1">
+                            <p className="text-[11px] font-semibold text-[#064E3B] uppercase tracking-wider">
+                              Included Jewellery Pieces
+                            </p>
+                            <ul className="space-y-1 text-xs text-[#242424]/85">
+                              {item.comboItems.map((sub) => (
+                                <li
+                                  key={sub.productId}
+                                  className="flex items-center justify-between gap-3"
+                                >
+                                  <span>
+                                    • {sub.name}{' '}
+                                    {sub.quantity > 1 ? `×${sub.quantity}` : ''}
+                                  </span>
+                                  <span className="tabular-nums text-[#77766F]">
+                                    {formatINR(sub.price * sub.quantity)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
 
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.productId, item.variantId)}
                         aria-label={`Remove ${item.name}`}
-                        className="p-2 text-[#242424]/60 hover:text-[#064E3B]"
+                        className="p-2 text-[#242424]/60 hover:text-[#991B1B]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -161,7 +211,7 @@ export const CartPage: React.FC = () => {
                       </div>
 
                       <div className="text-right">
-                        <p className="text-base font-semibold tabular-nums text-[#242424]">
+                        <p className="text-base font-semibold tabular-nums text-[#064E3B]">
                           {formatINR(item.price * item.quantity)}
                         </p>
                         {item.originalPrice && item.originalPrice > item.price && (
@@ -173,7 +223,8 @@ export const CartPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <aside className="lg:col-span-4 bg-[#FFFFFF] border border-[#D4AF72]/35 p-6 space-y-6 lg:sticky lg:top-24">
@@ -234,14 +285,22 @@ export const CartPage: React.FC = () => {
 
               <div className="space-y-3 pt-2 border-t border-[#D4AF72]/25 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#242424]/70">Subtotal</span>
+                  <span className="text-[#242424]/70">Bag Subtotal</span>
                   <span className="tabular-nums text-[#242424]">
                     {formatINR(subtotal)}
                   </span>
                 </div>
+                {comboSavingsTotal > 0 && (
+                  <div className="flex justify-between text-[#064E3B] font-medium">
+                    <span>Combo Bundle Savings</span>
+                    <span className="tabular-nums">
+                      Saved {formatINR(comboSavingsTotal)}
+                    </span>
+                  </div>
+                )}
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-[#0B6B50] font-medium">
-                    <span>Promo Savings</span>
+                    <span>Promo Savings (Eligible Items)</span>
                     <span className="tabular-nums">−{formatINR(discountAmount)}</span>
                   </div>
                 )}

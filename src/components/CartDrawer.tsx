@@ -1,7 +1,7 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
 import {AnimatePresence, motion} from 'motion/react';
-import {Gift, Minus, Plus, ShoppingBag, Trash2, X} from 'lucide-react';
+import {Gift, Layers, Minus, Plus, ShoppingBag, Trash2, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
 import {formatINR} from '../hooks/usePageMeta';
 import {ProductMedia} from './ProductMedia';
@@ -111,38 +111,74 @@ export const CartDrawer: React.FC = () => {
                 </div>
               ) : (
                 <ul className="divide-y divide-[#D4AF72]/20">
-                  {cart.map((item) => (
+                  {cart.map((item) => {
+                    const isCombo = item.itemType === 'combo';
+                    return (
                     <li
                       key={`${item.productId}-${item.variantId}`}
                       className="py-5 first:pt-0 flex gap-4"
                     >
-                      <Link
-                        to={`/shop/${item.slug}`}
-                        onClick={() => setCartOpen(false)}
-                        className="w-20 h-24 bg-[#FAF8F2] shrink-0 overflow-hidden border border-[#D4AF72]/30"
-                      >
-                        <ProductMedia
-                          image={item.image}
-                          name={item.name}
-                        />
-                      </Link>
+                      {isCombo ? (
+                        <div className="w-20 h-20 bg-[#FAF8F2] shrink-0 overflow-hidden border border-[#C6A15B]/60 p-1.5 flex items-center justify-center">
+                          <ProductMedia
+                            image={item.image}
+                            name={item.name}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <Link
+                          to={`/shop/${item.slug}`}
+                          onClick={() => setCartOpen(false)}
+                          className="w-20 h-20 bg-[#FAF8F2] shrink-0 overflow-hidden border border-[#D4AF72]/30 p-1.5 flex items-center justify-center"
+                        >
+                          <ProductMedia
+                            image={item.image}
+                            name={item.name}
+                            className="w-full h-full object-contain"
+                          />
+                        </Link>
+                      )}
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <Link
-                              to={`/shop/${item.slug}`}
-                              onClick={() => setCartOpen(false)}
-                              className="font-serif text-lg leading-snug text-[#242424] hover:text-[#064E3B] block truncate"
-                            >
-                              {item.name}
-                            </Link>
-                            <div className="flex items-center gap-2 mt-1 text-xs text-[#242424]/70">
+                          <div className="min-w-0 space-y-1">
+                            {isCombo && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#064E3B] text-[#FFFFFF] text-[9px] font-semibold uppercase tracking-wider">
+                                <Layers className="w-2.5 h-2.5 text-[#D4AF72]" />
+                                Combo · {item.comboDiscountLabel}
+                              </span>
+                            )}
+                            {isCombo ? (
+                              <p className="font-serif text-lg leading-snug text-[#242424] truncate">
+                                {item.name}
+                              </p>
+                            ) : (
+                              <Link
+                                to={`/shop/${item.slug}`}
+                                onClick={() => setCartOpen(false)}
+                                className="font-serif text-lg leading-snug text-[#242424] hover:text-[#064E3B] block truncate"
+                              >
+                                {item.name}
+                              </Link>
+                            )}
+                            <div className="flex items-center gap-2 text-xs text-[#242424]/70">
                               <span
                                 className="w-2.5 h-2.5 rounded-full border border-[#242424]/20 shrink-0"
                                 style={{backgroundColor: item.swatchHex}}
                               />
                               <span className="truncate">{item.variantName}</span>
                             </div>
+
+                            {isCombo && item.comboItems && item.comboItems.length > 0 && (
+                              <ul className="mt-1.5 pl-2 border-l-2 border-[#D4AF72]/55 space-y-0.5 text-[11px] text-[#242424]/80">
+                                {item.comboItems.map((sub) => (
+                                  <li key={sub.productId} className="truncate">
+                                    • {sub.name} {sub.quantity > 1 ? `×${sub.quantity}` : ''} (
+                                    {formatINR(sub.price)})
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -190,7 +226,7 @@ export const CartDrawer: React.FC = () => {
                           </div>
 
                           <div className="text-right">
-                            <span className="text-sm font-medium tabular-nums text-[#242424] block">
+                            <span className="text-sm font-semibold tabular-nums text-[#064E3B] block">
                               {formatINR(item.price * item.quantity)}
                             </span>
                             {item.originalPrice && item.originalPrice > item.price && (
@@ -202,7 +238,8 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
 

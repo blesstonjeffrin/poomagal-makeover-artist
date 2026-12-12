@@ -16,6 +16,7 @@ import {
   FlaskConical,
   FolderKanban,
   Gem,
+  Gift,
   IndianRupee,
   LayoutDashboard,
   LogOut,
@@ -43,6 +44,7 @@ import {useStore} from '../../context/StoreContext';
 import {formatINR, usePageMeta} from '../../hooks/usePageMeta';
 import {AdminProductForm} from '../../components/admin/AdminProductForm';
 import {AdminOrdersSection} from '../../components/admin/AdminOrdersSection';
+import {AdminCombosSection} from '../../components/admin/AdminCombosSection';
 import {AdminSalesSection} from '../../components/admin/AdminSalesSection';
 import {AdminReceiptsReportsPanel} from '../../components/admin/AdminReceiptsReportsPanel';
 import {
@@ -57,6 +59,7 @@ type AdminSection =
   | 'manage-products'
   | 'manage-categories'
   | 'inventory'
+  | 'combos'
   | 'orders'
   | 'sales'
   | 'reports';
@@ -98,6 +101,7 @@ const NAV_GROUPS: {
       {id: 'manage-products', label: 'Manage Products', icon: Package},
       {id: 'manage-categories', label: 'Categories', icon: FolderKanban},
       {id: 'inventory', label: 'Inventory', icon: Boxes},
+      {id: 'combos', label: 'Combo Offers', icon: Gift},
     ],
   },
   {
@@ -2088,6 +2092,14 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* 5b. COMBO OFFERS */}
+          {section === 'combos' && (
+            <AdminCombosSection
+              onSuccess={showSuccess}
+              onError={showError}
+            />
           )}
 
           {/* 6. ORDER MANAGEMENT */}

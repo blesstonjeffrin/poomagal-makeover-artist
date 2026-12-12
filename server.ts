@@ -239,6 +239,7 @@ async function startServer() {
           typeof req.query.endDate === 'string' ? req.query.endDate : undefined,
         page: req.query.page ? Number(req.query.page) : 1,
         limit: req.query.limit ? Number(req.query.limit) : 10,
+        demo: req.query.demo === 'true',
       });
       res.json({ok: true, ...data});
     } catch (err) {
@@ -251,7 +252,10 @@ async function startServer() {
 
   app.get('/api/admin/orders/:id', (req, res) => {
     try {
-      const detail = getAdminOrderDetail(String(req.params.id));
+      const detail = getAdminOrderDetail(
+        String(req.params.id),
+        req.query.demo === 'true'
+      );
       res.json({ok: true, ...detail});
     } catch (err) {
       res.status(404).json({
@@ -266,7 +270,8 @@ async function startServer() {
       const detail = updateAdminOrderStatus(
         String(req.params.id),
         req.body?.orderStatus,
-        req.body?.note
+        req.body?.note,
+        req.query.demo === 'true'
       );
       res.json({ok: true, ...detail});
     } catch (err) {
@@ -281,7 +286,8 @@ async function startServer() {
     try {
       const detail = verifyAdminOrderPayment(
         String(req.params.id),
-        req.body?.transactionRef
+        req.body?.transactionRef,
+        req.query.demo === 'true'
       );
       res.json({ok: true, ...detail});
     } catch (err) {
@@ -298,6 +304,7 @@ async function startServer() {
         amount: req.body?.amount,
         reason: req.body?.reason,
         nextOrderStatus: req.body?.nextOrderStatus,
+        demo: req.query.demo === 'true',
       });
       res.json({ok: true, ...detail});
     } catch (err) {

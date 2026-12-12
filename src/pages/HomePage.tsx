@@ -20,7 +20,6 @@ import {
   ASSETS,
   BUSINESS_INFO,
   GALLERY_ITEMS,
-  SIGNATURE_COLLECTIONS,
   TESTIMONIALS,
 } from '../data/siteData';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
@@ -29,6 +28,7 @@ import {useStore} from '../context/StoreContext';
 import {ImageWithFallback} from '../components/ImageWithFallback';
 import {ProductMedia} from '../components/ProductMedia';
 import {ProductCard} from '../components/ProductCard';
+import {ComboOfferCard} from '../components/ComboOfferCard';
 import {AddToCartButton} from '../components/AddToCartButton';
 import {Reveal} from '../components/Reveal';
 import {SearchCategorySection} from '../components/SearchCategorySection';
@@ -277,7 +277,14 @@ export const HomePage: React.FC = () => {
     'The biggest bridal imitation jewellery showroom in Salem, Tamil Nadu. Shop bridal jewellery, gold bangles, traditional rings, earrings, necklaces & book a video call.'
   );
 
-  const {products, addToCart, toggleWishlist, isWishlisted, showToast} = useStore();
+  const {
+    products,
+    activeCombos,
+    addToCart,
+    toggleWishlist,
+    isWishlisted,
+    showToast,
+  } = useStore();
   const [heroIdx, setHeroIdx] = useState(0);
   const [latestPage, setLatestPage] = useState(0);
   const [royalIdx, setRoyalIdx] = useState(0);
@@ -352,10 +359,20 @@ export const HomePage: React.FC = () => {
   const totalLatestPages = Math.max(1, Math.ceil(latestProducts.length / 4));
   const visibleLatest = latestProducts.slice(latestPage * 4, latestPage * 4 + 4);
 
-  const royalEditItems = products.filter((p) => p.isNewArrival);
+  const CURATED_SPOTLIGHT_IDS = ['jwl-20', 'jwl-19', 'jwl-24', 'jwl-25'];
+  const curatedPriority = CURATED_SPOTLIGHT_IDS.map((id) =>
+    products.find((p) => p.id === id)
+  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const royalRemaining = products.filter(
+    (p) => !CURATED_SPOTLIGHT_IDS.includes(p.id)
+  );
+  const royalEditItems = [...curatedPriority, ...royalRemaining].slice(0, 20);
   const activeRoyalItem =
     royalEditItems[royalIdx % Math.max(1, royalEditItems.length)] ?? products[0];
-  const curatedSideList = royalEditItems.slice(0, 4);
+  const curatedSideList =
+    curatedPriority.length >= 4
+      ? curatedPriority.slice(0, 4)
+      : royalEditItems.slice(0, 4);
 
   const activeLook = COMPLETE_LOOK_EDITS[activeLookIdx];
   const activeLookProducts = activeLook.productIds
@@ -723,15 +740,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. NEW ARRIVALS · Royal Edit 3-Column Interactive Showcase */}
+      {/* 3. LATEST ARRIVALS · Premium Featured Spotlight & 4-Piece Curated Edit */}
       <section className="py-16 lg:py-24 bg-[#FAF8F2] text-[#242424] border-b border-[#D4AF72]/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Info & Royal Edit Controls */}
             <Reveal className="lg:col-span-4 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-medium">
-                  Latest Arrivals · {BUSINESS_INFO.brandName}
+                <p className="text-xs tracking-[0.18em] uppercase text-[#0B6B50] font-semibold">
+                  LATEST ARRIVALS · {BUSINESS_INFO.brandName}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#242424] leading-tight">
                   Jadau Kundan &amp; Heritage Spotlight
@@ -742,34 +759,34 @@ export const HomePage: React.FC = () => {
                 <p className="text-xs font-medium tracking-wider text-[#242424]/70 tabular-nums">
                   ROYAL EDIT{' '}
                   <span className="font-serif text-2xl text-[#064E3B] ml-2">
-                    {String((royalIdx % royalEditItems.length) + 1).padStart(2, '0')}
+                    {String((royalIdx % Math.max(1, royalEditItems.length)) + 1).padStart(2, '0')}
                   </span>{' '}
-                  / {String(royalEditItems.length).padStart(2, '0')}
+                  / {String(Math.max(1, royalEditItems.length)).padStart(2, '0')}
                 </p>
 
                 <h3 className="font-serif text-2xl text-[#242424]">
                   {activeRoyalItem.name}
                 </h3>
 
-                <p className="text-xs text-[#242424]/75 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[#242424]/75 leading-relaxed line-clamp-3">
                   {activeRoyalItem.description}
                 </p>
 
-                <div className="flex items-baseline gap-3">
-                  <span className="text-lg font-semibold tabular-nums text-[#242424]">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <span className="text-xl font-semibold tabular-nums text-[#064E3B]">
                     {formatINR(activeRoyalItem.price)}
                   </span>
                   {activeRoyalItem.originalPrice &&
                     activeRoyalItem.originalPrice > activeRoyalItem.price && (
-                      <span className="text-xs text-[#242424]/55 line-through tabular-nums">
-                        {formatINR(activeRoyalItem.originalPrice)}
-                      </span>
+                      <>
+                        <span className="text-xs text-[#242424]/55 line-through tabular-nums">
+                          Original Price: {formatINR(activeRoyalItem.originalPrice)}
+                        </span>
+                        <span className="bg-[#0B6B50] text-[#FFFFFF] px-2.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums">
+                          Save {formatINR(activeRoyalItem.originalPrice - activeRoyalItem.price)}
+                        </span>
+                      </>
                     )}
-                  {activeRoyalItem.discountLabel && (
-                    <span className="bg-[#0B6B50] text-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-medium">
-                      {activeRoyalItem.discountLabel}
-                    </span>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-3 pt-2">
@@ -780,8 +797,8 @@ export const HomePage: React.FC = () => {
                         (i) => (i - 1 + royalEditItems.length) % royalEditItems.length
                       )
                     }
-                    aria-label="Previous Royal Edit piece"
-                    className="w-10 h-10 rounded-full border border-[#D4AF72]/45 bg-[#FFFFFF] inline-flex items-center justify-center text-[#242424] hover:border-[#064E3B] hover:text-[#064E3B]"
+                    aria-label="Previous product"
+                    className="w-10 h-10 rounded-full border border-[#D4AF72]/55 bg-[#FFFFFF] inline-flex items-center justify-center text-[#242424] hover:border-[#064E3B] hover:text-[#064E3B] transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -790,14 +807,14 @@ export const HomePage: React.FC = () => {
                     onClick={() =>
                       setRoyalIdx((i) => (i + 1) % royalEditItems.length)
                     }
-                    aria-label="Next Royal Edit piece"
-                    className="w-10 h-10 rounded-full border border-[#D4AF72]/45 bg-[#FFFFFF] inline-flex items-center justify-center text-[#242424] hover:border-[#064E3B] hover:text-[#064E3B]"
+                    aria-label="Next product"
+                    className="w-10 h-10 rounded-full border border-[#D4AF72]/55 bg-[#FFFFFF] inline-flex items-center justify-center text-[#242424] hover:border-[#064E3B] hover:text-[#064E3B] transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                   <Link
                     to={`/shop/${activeRoyalItem.slug}`}
-                    className="px-5 py-2.5 bg-[#064E3B] text-[#FFFFFF] text-xs font-medium tracking-wide hover:bg-[#0B6B50] transition-colors"
+                    className="px-5 py-2.5 rounded-lg bg-[#064E3B] text-[#FFFFFF] text-xs font-medium tracking-wide hover:bg-[#0B6B50] transition-colors"
                   >
                     Explore Piece
                   </Link>
@@ -809,9 +826,9 @@ export const HomePage: React.FC = () => {
             <Reveal delayMs={80} className="lg:col-span-4">
               <Link
                 to={`/shop/${activeRoyalItem.slug}`}
-                className="block p-3 bg-[#FFFFFF] border border-[#D4AF72]/55 luxury-shadow group"
+                className="block p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#D4AF72]/55 luxury-shadow group"
               >
-                <div className="aspect-square max-h-[340px] mx-auto overflow-hidden border border-[#D4AF72]/30 relative bg-[#FAF8F2] p-4 flex items-center justify-center">
+                <div className="aspect-square max-h-[340px] mx-auto rounded-xl overflow-hidden border border-[#D4AF72]/30 relative bg-[#FAF8F2] p-4 flex items-center justify-center">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeRoyalItem.id}
@@ -836,8 +853,8 @@ export const HomePage: React.FC = () => {
             {/* Right Curated Edit Quick-Add Stack */}
             <div className="lg:col-span-4 space-y-3">
               <Reveal className="flex items-center justify-between text-xs pb-2 border-b border-[#D4AF72]/30">
-                <span className="font-medium tracking-wider uppercase text-[#0B6B50]">
-                  Curated Edit
+                <span className="font-semibold tracking-wider uppercase text-[#0B6B50]">
+                  CURATED EDIT
                 </span>
                 <span className="text-[#242424]/70">Tap piece to preview or add</span>
               </Reveal>
@@ -846,53 +863,68 @@ export const HomePage: React.FC = () => {
                 {curatedSideList.map((item, idx) => {
                   const listIndex = royalEditItems.findIndex((r) => r.id === item.id);
                   const isFocused = item.id === activeRoyalItem.id;
+                  const savings =
+                    item.originalPrice && item.originalPrice > item.price
+                      ? item.originalPrice - item.price
+                      : 0;
+
                   return (
                     <Reveal key={item.id} delayMs={idx * 55}>
                       <div
-                        className={`p-3 flex items-center gap-3.5 border transition-colors ${
+                        onClick={() => listIndex >= 0 && setRoyalIdx(listIndex)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            if (listIndex >= 0) setRoyalIdx(listIndex);
+                          }
+                        }}
+                        className={`p-3 rounded-xl flex items-center gap-3.5 border cursor-pointer transition-all ${
                           isFocused
-                            ? 'bg-[#FFFFFF] border-[#064E3B] shadow-sm'
-                            : 'bg-[#FFFFFF]/85 border-[#D4AF72]/30 hover:border-[#D4AF72]'
+                            ? 'bg-[#FFFFFF] border-[#064E3B] shadow-sm ring-1 ring-[#064E3B]/20'
+                            : 'bg-[#FFFFFF]/90 border-[#D4AF72]/35 hover:border-[#C6A15B]'
                         }`}
                       >
-                      <button
-                        type="button"
-                        onClick={() => listIndex >= 0 && setRoyalIdx(listIndex)}
-                        aria-label={`Preview ${item.name}`}
-                        className="w-16 h-16 shrink-0 rounded-lg bg-[#FAF8F2] border border-[#D4AF72]/30 p-1.5 flex items-center justify-center overflow-hidden"
-                      >
-                        <ProductMedia
-                          image={item.image}
-                          name={item.name}
-                          className="w-full h-full object-contain"
-                        />
-                      </button>
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <Link
-                          to={`/shop/${item.slug}`}
-                          className="font-serif text-base text-[#242424] hover:text-[#064E3B] block truncate"
-                        >
-                          {item.name}
-                        </Link>
-                        <div className="flex items-baseline gap-2 text-xs tabular-nums">
-                          <span className="font-semibold text-[#242424]">
-                            {formatINR(item.price)}
-                          </span>
-                          {item.originalPrice && item.originalPrice > item.price && (
-                            <span className="text-[#242424]/55 line-through text-[11px]">
-                              {formatINR(item.originalPrice)}
-                            </span>
-                          )}
+                        <div className="w-16 h-16 shrink-0 rounded-lg bg-[#FAF8F2] border border-[#D4AF72]/30 p-1.5 flex items-center justify-center overflow-hidden">
+                          <ProductMedia
+                            image={item.image}
+                            name={item.name}
+                            className="w-full h-full object-contain"
+                          />
                         </div>
-                        <AddToCartButton
-                          disabled={!item.inStock}
-                          onAdd={() => addToCart(item, item.variants[0]?.id, 1, false)}
-                          className="mt-1 w-full py-1.5 px-3 bg-[#064E3B] text-[#FFFFFF] text-[11px] font-medium tracking-wide hover:bg-[#0B6B50] transition-colors inline-flex items-center justify-center gap-1 disabled:opacity-85"
-                        >
-                          <Plus className="w-3 h-3" /> Add to Cart
-                        </AddToCartButton>
+
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <p className="font-serif text-[15px] font-medium text-[#242424] truncate">
+                            {item.name}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                            <span className="font-semibold text-[#064E3B]">
+                              {formatINR(item.price)}
+                            </span>
+                            {item.originalPrice && item.originalPrice > item.price && (
+                              <span className="text-[#242424]/55 line-through text-[11px]">
+                                {formatINR(item.originalPrice)}
+                              </span>
+                            )}
+                            {savings > 0 && (
+                              <span className="px-1.5 py-0.5 rounded-sm bg-[#ECFDF5] text-[#065F46] text-[10px] font-semibold">
+                                Save {formatINR(savings)}
+                              </span>
+                            )}
+                          </div>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <AddToCartButton
+                              disabled={!item.inStock}
+                              onAdd={() => addToCart(item, item.variants[0]?.id, 1, false)}
+                              outOfStockLabel="Out of Stock"
+                              className="mt-1 w-full py-1.5 px-3 rounded-lg bg-[#064E3B] text-[#FFFFFF] text-[11px] font-medium tracking-wide hover:bg-[#0B6B50] transition-colors inline-flex items-center justify-center gap-1 disabled:opacity-85"
+                            >
+                              <Plus className="w-3 h-3" /> Add to Cart
+                            </AddToCartButton>
+                          </div>
+                        </div>
                       </div>
-                    </div>
                     </Reveal>
                   );
                 })}
@@ -1237,84 +1269,49 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. Signature Ornament Collections (Arched 3-Column Showcase) */}
-      <section className="py-16 lg:py-24 bg-[#0B6B50] text-[#FAF8F2] border-b border-[#D4AF72]/25">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="space-y-3 max-w-2xl">
-              <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] font-medium">
-                {BUSINESS_INFO.brandFullHeader}
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium leading-tight text-[#FFFFFF]">
-                Curated Ornament Collections for{' '}
-                <span className="italic font-normal text-[#FAF8F2]">Every Celebration</span>
-              </h2>
+      {/* 6. Exclusive Jewellery Combo Offers (Replaces removed Curated Ornament Collections section) */}
+      {activeCombos.length > 0 && (
+        <section
+          id="combo-offers"
+          className="py-16 lg:py-24 bg-[#0B6B50] text-[#FAF8F2] border-b border-[#D4AF72]/25"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#D4AF72]/30 pb-6">
+              <div className="space-y-2 max-w-2xl">
+                <p className="text-xs tracking-[0.18em] uppercase text-[#D4AF72] font-semibold inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#D4AF72]" />
+                  Bundle &amp; Save · {BUSINESS_INFO.brandFullHeader}
+                </p>
+                <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-medium leading-tight text-[#FFFFFF]">
+                  Exclusive Bridal Jewellery{' '}
+                  <span className="italic font-normal text-[#FAF8F2]">
+                    Combo Offers
+                  </span>
+                </h2>
+                <p className="text-sm text-[#FAF8F2]/85">
+                  Pair handpicked necklaces, temple bangles, hathphool cuffs, and rings together at special bundle savings.
+                </p>
+              </div>
+
+              <Link
+                to="/cart"
+                className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase px-5 py-2.5 rounded-lg bg-[#022C22] text-[#FFFFFF] border border-[#C6A15B]/65 hover:bg-[#064E3B] transition-colors self-start md:self-auto whitespace-nowrap"
+              >
+                Review Shopping Bag
+                <ArrowRight className="w-3.5 h-3.5 text-[#C6A15B]" />
+              </Link>
+            </Reveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 lg:gap-8">
+              {activeCombos.map((combo, idx) => (
+                <Reveal key={combo.id} delayMs={idx * 75} className="h-full">
+                  <ComboOfferCard combo={combo} />
+                </Reveal>
+              ))}
             </div>
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#FFFFFF] border-b border-[#D4AF72] pb-1 hover:text-[#D4AF72] transition-colors self-start md:self-auto whitespace-nowrap"
-            >
-              View All Ornaments
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
-            {SIGNATURE_COLLECTIONS.map((col, idx) => (
-              <Reveal key={col.id} delayMs={idx * 85} className="h-full">
-                <article
-                  className="group h-full flex flex-col bg-[#FFFFFF] border border-[#D4AF72]/35 transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF72] hover:shadow-[0_22px_44px_-18px_rgba(3,61,46,0.12)] rounded-t-[180px] overflow-hidden"
-                >
-                <Link
-                  to={col.to}
-                  className="block bg-[#FAF8F2] overflow-hidden relative aspect-[4/4.2] m-3 mb-0 rounded-t-[170px]"
-                >
-                  <ImageWithFallback
-                    src={col.image}
-                    alt={`${col.title} — VILVAH BRIDAL JEWELLERY`}
-                    fallbackTitle={col.title}
-                    className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${
-                      col.imageFocus ?? 'object-center'
-                    }`}
-                  />
-                  <div className="pointer-events-none absolute inset-2 border border-[#FFFFFF]/30 rounded-t-[inherit]" />
-                </Link>
-
-                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                  <div className="space-y-2.5">
-                    <p className="text-xs text-[#0B6B50] font-medium">{col.eyebrow}</p>
-                    <h3 className="font-serif text-2xl font-medium text-[#242424] leading-snug">
-                      <Link to={col.to} className="hover:text-[#064E3B] transition-colors">
-                        {`${String(idx + 1).padStart(2, '0')}. ${col.title}`}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-[#242424]/75 leading-relaxed line-clamp-2">
-                      {col.tagline}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#D4AF72]/25 space-y-4">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-xs text-[#242424]/70">Collection Starting</span>
-                      <span className="text-base font-semibold tabular-nums text-[#242424]">
-                        {col.startingPriceLabel}
-                      </span>
-                    </div>
-                    <Link
-                      to={col.to}
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#064E3B] text-[#FFFFFF] text-xs font-medium hover:bg-[#0B6B50] transition-colors whitespace-nowrap"
-                    >
-                      Explore {col.title}
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-                </article>
-              </Reveal>
-            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 7. Dark Emerald Couture Chapter: Heritage Craftsmanship & Wrist/Chain Edit */}
       <section ref={promoSectionRef} className="py-16 lg:py-24 bg-[#033D2E] text-[#FAF8F2]">

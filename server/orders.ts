@@ -7,7 +7,11 @@ import type {
   PaymentStatus,
 } from '../src/types';
 import {getDb, recordUpdate, saveDb} from './store';
-import {searchDemoOrdersForReceipt} from './demoData';
+import {
+  getDemoDb,
+  saveDemoDb,
+  searchDemoOrdersForReceipt,
+} from './demoData';
 
 export const ALL_ORDER_STATUSES: OrderStatus[] = [
   'New Order',
@@ -96,10 +100,12 @@ export interface OrderFilterQuery {
   endDate?: string;
   page?: number;
   limit?: number;
+  demo?: boolean;
 }
 
 export function getAdminOrdersList(query: OrderFilterQuery) {
-  const db = getDb();
+  const isDemo = Boolean(query.demo);
+  const db = isDemo ? getDemoDb() : getDb();
   const overview = computeOrderOverview(db.orders);
 
   const search = (query.search ?? '').trim().toLowerCase();
@@ -170,8 +176,8 @@ export function getAdminOrdersList(query: OrderFilterQuery) {
   };
 }
 
-export function getAdminOrderDetail(orderId: string) {
-  const db = getDb();
+export function getAdminOrderDetail(orderId: string, demo = false) {
+  const db = demo ? getDemoDb() : getDb();
   const order = db.orders.find((o) => o.id === orderId);
   if (!order) {
     throw new Error('Order not found.');
@@ -206,9 +212,12 @@ export function getAdminOrderDetail(orderId: string) {
 export function updateAdminOrderStatus(
   orderId: string,
   rawStatus: unknown,
-  note?: unknown
+  note?: unknown,
+  demo = false
 ) {
-  const db = getDb();
+  const liveDb = demo ? null : getDb();
+  const demoDb = demo ? getDemoDb() : null;
+  const db = demoDb ?? liveDb!;
   const idx = db.orders.findIndex((o) => o.id === orderId);
   if (idx === -1) {
     throw new Error('Order not found.');
@@ -223,7 +232,7 @@ export function updateAdminOrderStatus(
   const current = db.orders[idx];
   const previousStatus = current.orderStatus;
   if (previousStatus === nextStatus) {
-    return getAdminOrderDetail(orderId);
+    return getAdminOrderDetail(orderId, demo);
   }
 
   const nowIso = new Date().toISOString();
@@ -249,21 +258,28 @@ export function updateAdminOrderStatus(
     ...db.orderStatusHistory,
   ];
 
-  recordUpdate(
-    db,
-    'updated',
-    `Order ${orderId}: ${nextStatus}`,
-    `Moved from ${previousStatus} to ${nextStatus}.`
-  );
-  saveDb(db);
-  return getAdminOrderDetail(orderId);
+  if (demoDb) {
+    saveDemoDb(demoDb);
+  } else if (liveDb) {
+    recordUpdate(
+      liveDb,
+      'updated',
+      `Order ${orderId}: ${nextStatus}`,
+      `Moved from ${previousStatus} to ${nextStatus}.`
+    );
+    saveDb(liveDb);
+  }
+  return getAdminOrderDetail(orderId, demo);
 }
 
 export function verifyAdminOrderPayment(
   orderId: string,
-  transactionRefInput?: unknown
+  transactionRefInput?: unknown,
+  demo = false
 ) {
-  const db = getDb();
+  const liveDb = demo ? null : getDb();
+  const demoDb = demo ? getDemoDb() : null;
+  const db = demoDb ?? liveDb!;
   const idx = db.orders.findIndex((o) => o.id === orderId);
   if (idx === -1) {
     throw new Error('Order not found.');
@@ -316,6 +332,7 @@ export function verifyAdminOrderPayment(
     db.paymentTransactions = [
       {
         id: `pay-${crypto.randomUUID().slice(0, 8)}`,
+        ...(demo ? {isDemo: true} : {}),
         orderId,
         transactionRef: cleanedRef,
         method: order.payment.method,
@@ -327,14 +344,18 @@ export function verifyAdminOrderPayment(
     ];
   }
 
-  recordUpdate(
-    db,
-    'updated',
-    `Verified Payment for ${orderId}`,
-    `₹${collectedAmount.toLocaleString('en-IN')} (${order.payment.methodLabel}) · Ref ${cleanedRef}`
-  );
-  saveDb(db);
-  return getAdminOrderDetail(orderId);
+  if (demoDb) {
+    saveDemoDb(demoDb);
+  } else if (liveDb) {
+    recordUpdate(
+      liveDb,
+      'updated',
+      `Verified Payment for ${orderId}`,
+      `₹${collectedAmount.toLocaleString('en-IN')} (${order.payment.methodLabel}) · Ref ${cleanedRef}`
+    );
+    saveDb(liveDb);
+  }
+  return getAdminOrderDetail(orderId, demo);
 }
 
 export function processAdminOrderRefund(
@@ -343,9 +364,13 @@ export function processAdminOrderRefund(
     amount?: unknown;
     reason?: unknown;
     nextOrderStatus?: unknown;
+    demo?: boolean;
   }
 ) {
-  const db = getDb();
+  const demo = Boolean(input.demo);
+  const liveDb = demo ? null : getDb();
+  const demoDb = demo ? getDemoDb() : null;
+  const db = demoDb ?? liveDb!;
   const idx = db.orders.findIndex((o) => o.id === orderId);
   if (idx === -1) {
     throw new Error('Order not found.');
@@ -422,6 +447,7 @@ export function processAdminOrderRefund(
   db.refundRecords = [
     {
       id: `rfd-${crypto.randomUUID().slice(0, 8)}`,
+      ...(demo ? {isDemo: true} : {}),
       orderId,
       transactionRef: refundTxnRef,
       amount: refundAmt,
@@ -445,14 +471,18 @@ export function processAdminOrderRefund(
     ];
   }
 
-  recordUpdate(
-    db,
-    'updated',
-    `Refund Processed for ${orderId}`,
-    `₹${refundAmt.toLocaleString('en-IN')} refunded (${nextPaymentStatus})`
-  );
-  saveDb(db);
-  return getAdminOrderDetail(orderId);
+  if (demoDb) {
+    saveDemoDb(demoDb);
+  } else if (liveDb) {
+    recordUpdate(
+      liveDb,
+      'updated',
+      `Refund Processed for ${orderId}`,
+      `₹${refundAmt.toLocaleString('en-IN')} refunded (${nextPaymentStatus})`
+    );
+    saveDb(liveDb);
+  }
+  return getAdminOrderDetail(orderId, demo);
 }
 
 export function searchOrdersForReceipt(

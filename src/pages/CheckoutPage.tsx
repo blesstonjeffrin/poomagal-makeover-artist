@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {CheckCircle2, CreditCard, ShieldCheck, Smartphone, Sparkles, Truck} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
+import type {CartItem} from '../types';
 
 type PaymentConcept = 'upi' | 'card' | 'cod';
 type DeliveryOption = 'courier' | 'pickup';
@@ -16,6 +17,7 @@ export const CheckoutPage: React.FC = () => {
   const {
     cart,
     subtotal,
+    comboSavingsTotal,
     discountAmount,
     total,
     couponCode,
@@ -40,6 +42,9 @@ export const CheckoutPage: React.FC = () => {
     orderRef: string;
     snapshotTotal: number;
     snapshotCount: number;
+    snapshotSavings: number;
+    snapshotItems: CartItem[];
+    hasComboItems: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -67,49 +72,85 @@ export const CheckoutPage: React.FC = () => {
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          items: cart.map((c) => ({
-            productId: c.productId,
-            variantId: c.variantId,
-            quantity: c.quantity,
-          })),
-          couponCode,
-          deliveryMethod: deliveryOption,
-          paymentMethod,
-          customer: {
-            name: name.trim(),
-            phone: phone.trim(),
-            email: email.trim(),
-            address: address.trim(),
-            city: city.trim(),
-            state: stateName.trim(),
-            pincode: pincode.trim(),
-            instructions: instructions.trim(),
-          },
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        orderRef?: string;
-        total?: number;
-        itemCount?: number;
-      };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? 'Unable to verify checkout pricing. Please review your bag.');
-        await validateCartWithServer();
-        return;
+      const productLines = cart.filter((c) => c.itemType !== 'combo');
+      const comboLines = cart.filter((c) => c.itemType === 'combo');
+      const comboSubtotal = comboLines.reduce(
+        (sum, c) => sum + c.price * c.quantity,
+        0
+      );
+
+      let confirmedProductTotal = 0;
+      let orderRef = `VLV-CMB-${Math.floor(10000 + Math.random() * 90000)}`;
+
+      if (productLines.length > 0) {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            items: productLines.map((c) => ({
+              productId: c.productId,
+              variantId: c.variantId,
+              quantity: c.quantity,
+            })),
+            couponCode,
+            deliveryMethod: deliveryOption,
+            paymentMethod,
+            customer: {
+              name: name.trim(),
+              phone: phone.trim(),
+              email: email.trim(),
+              address: address.trim(),
+              city: city.trim(),
+              state: stateName.trim(),
+              pincode: pincode.trim(),
+              instructions: instructions.trim(),
+            },
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          orderRef?: string;
+          total?: number;
+        };
+        if (!res.ok || !data.ok) {
+          setError(
+            data.error ?? 'Unable to verify checkout pricing. Please review your bag.'
+          );
+          await validateCartWithServer();
+          return;
+        }
+        orderRef = data.orderRef ?? orderRef;
+        confirmedProductTotal =
+          typeof data.total === 'number'
+            ? data.total
+            : Math.max(0, subtotal - comboSubtotal - discountAmount);
       }
+
+      const finalTotal = confirmedProductTotal + comboSubtotal;
+      const totalPieces = cart.reduce((sum, item) => {
+        if (item.itemType === 'combo' && item.comboItems) {
+          const perComboCount = item.comboItems.reduce(
+            (s, sub) => s + sub.quantity,
+            0
+          );
+          return sum + perComboCount * item.quantity;
+        }
+        return sum + item.quantity;
+      }, 0);
+
+      const snapshotItems = [...cart];
+      const snapshotSavings = comboSavingsTotal + discountAmount;
 
       clearCart();
       await refreshCatalog();
       setDemoSubmitted({
-        orderRef: data.orderRef ?? `PM-ORN-${Math.floor(10000 + Math.random() * 90000)}`,
-        snapshotTotal: data.total ?? total,
-        snapshotCount: data.itemCount ?? cart.reduce((sum, i) => sum + i.quantity, 0),
+        orderRef,
+        snapshotTotal: finalTotal || total,
+        snapshotCount: totalPieces,
+        snapshotSavings,
+        snapshotItems,
+        hasComboItems: comboLines.length > 0,
       });
       window.scrollTo({top: 0, behavior: 'smooth'});
     } catch {
@@ -136,8 +177,57 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <div className="p-4 bg-[#FAF8F2] border border-[#D4AF72]/45 text-xs text-[#242424] leading-relaxed">
-            <strong>Presentation Prototype Notice:</strong> No real transaction or payment was processed. Live payment gateway integration (such as Razorpay or UPI) can be connected in a production environment.
+            <strong>Frontend Order Preview Notice:</strong>{' '}
+            {demoSubmitted.hasComboItems
+              ? 'Combo offer items are evaluated cleanly on the frontend while Supabase integration is pending; orders, inventory, and payments are not permanently stored for sample combos.'
+              : 'No real transaction or payment was processed. Live payment gateway integration (such as Razorpay or UPI) can be connected in a production environment.'}
           </div>
+
+          {demoSubmitted.snapshotItems.length > 0 && (
+            <div className="p-4 bg-[#FAF8F2] border border-[#D4AF72]/35 space-y-2.5 text-xs">
+              <p className="font-semibold text-[#064E3B] uppercase tracking-wider text-[11px]">
+                Ordered Jewellery &amp; Combo Details
+              </p>
+              <ul className="divide-y divide-[#D4AF72]/20">
+                {demoSubmitted.snapshotItems.map((line) => (
+                  <li
+                    key={`${line.productId}-${line.variantId}`}
+                    className="py-2 flex items-start justify-between gap-3"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-[#242424]">
+                        {line.name} × {line.quantity}
+                        {line.itemType === 'combo' && (
+                          <span className="ml-2 px-2 py-0.5 rounded-full bg-[#064E3B] text-[#FFFFFF] text-[9px] uppercase">
+                            Combo
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[#242424]/70">{line.variantName}</p>
+                      {line.itemType === 'combo' && line.comboItems && (
+                        <p className="text-[11px] text-[#064E3B]">
+                          Includes:{' '}
+                          {line.comboItems
+                            .map((s) => `${s.name} (×${s.quantity})`)
+                            .join(', ')}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right tabular-nums">
+                      <span className="font-semibold text-[#064E3B] block">
+                        {formatINR(line.price * line.quantity)}
+                      </span>
+                      {line.originalPrice && line.originalPrice > line.price && (
+                        <span className="text-[10px] line-through text-[#242424]/55">
+                          {formatINR(line.originalPrice * line.quantity)}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <dl className="grid grid-cols-2 gap-4 text-sm pt-2 border-t border-[#D4AF72]/25">
             <div>
@@ -462,20 +552,25 @@ export const CheckoutPage: React.FC = () => {
                 Bag Summary
               </h2>
 
-              <ul className="divide-y divide-[#D4AF72]/20 max-h-72 overflow-y-auto">
+              <ul className="divide-y divide-[#D4AF72]/20 max-h-80 overflow-y-auto">
                 {cart.map((item) => (
                   <li
                     key={`${item.productId}-${item.variantId}`}
-                    className="py-3 flex items-center justify-between gap-3 text-xs"
+                    className="py-3 flex items-start justify-between gap-3 text-xs"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <p className="font-medium text-[#242424] truncate">
                         {item.name} × {item.quantity}
                       </p>
                       <p className="text-[#242424]/65 truncate">{item.variantName}</p>
+                      {item.itemType === 'combo' && item.comboItems && (
+                        <p className="text-[11px] text-[#064E3B]">
+                          Includes: {item.comboItems.map((s) => s.name).join(', ')}
+                        </p>
+                      )}
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="tabular-nums font-medium text-[#242424] block">
+                      <span className="tabular-nums font-semibold text-[#064E3B] block">
                         {formatINR(item.price * item.quantity)}
                       </span>
                       {item.originalPrice && item.originalPrice > item.price && (
@@ -490,14 +585,20 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="space-y-2.5 pt-4 border-t border-[#D4AF72]/25 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#242424]/70">Subtotal</span>
+                  <span className="text-[#242424]/70">Bag Subtotal</span>
                   <span className="tabular-nums text-[#242424]">
                     {formatINR(subtotal)}
                   </span>
                 </div>
+                {comboSavingsTotal > 0 && (
+                  <div className="flex justify-between text-[#064E3B] font-medium">
+                    <span>Combo Bundle Savings</span>
+                    <span className="tabular-nums">Saved {formatINR(comboSavingsTotal)}</span>
+                  </div>
+                )}
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-[#0B6B50] font-medium">
-                    <span>Promo Savings</span>
+                    <span>Promo Savings (Eligible Items)</span>
                     <span className="tabular-nums">−{formatINR(discountAmount)}</span>
                   </div>
                 )}

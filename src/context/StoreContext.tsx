@@ -9,6 +9,7 @@ import React, {
 import {
   CartItem,
   CategoryRecord,
+  ComboOffer,
   ProductItem,
   ShopCategoryTab,
 } from '../types';
@@ -17,6 +18,11 @@ import {
   SAMPLE_COUPONS,
   SHOP_CATEGORY_TABS as INITIAL_TABS,
 } from '../data/siteData';
+import {
+  loadComboOffersFromStorage,
+  saveComboOffersToStorage,
+} from '../data/comboData';
+import {calculateComboPricing} from '../utils/comboPricing';
 
 const INITIAL_CATEGORIES: CategoryRecord[] = INITIAL_TABS.filter(
   (t) => t !== 'All Ornaments' && t !== 'Latest Arrivals'
@@ -30,11 +36,17 @@ interface StoreContextValue {
   products: ProductItem[];
   categories: CategoryRecord[];
   categoryTabs: ShopCategoryTab[];
+  combos: ComboOffer[];
+  activeCombos: ComboOffer[];
+  saveComboOffer: (combo: ComboOffer) => void;
+  toggleComboStatus: (comboId: string) => void;
+  deleteComboOffer: (comboId: string) => void;
   refreshCatalog: () => Promise<void>;
   validateCartWithServer: () => Promise<boolean>;
   cart: CartItem[];
   cartCount: number;
   subtotal: number;
+  comboSavingsTotal: number;
   discountAmount: number;
   total: number;
   couponCode: string | null;
@@ -50,6 +62,11 @@ interface StoreContextValue {
   addToCart: (
     product: ProductItem,
     variantId?: string,
+    quantity?: number,
+    openDrawer?: boolean
+  ) => Promise<{ok: boolean; message?: string}>;
+  addComboToCart: (
+    combo: ComboOffer,
     quantity?: number,
     openDrawer?: boolean
   ) => Promise<{ok: boolean; message?: string}>;
@@ -72,6 +89,9 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
   const [categories, setCategories] = useState<CategoryRecord[]>(INITIAL_CATEGORIES);
   const [categoryTabs, setCategoryTabs] = useState<ShopCategoryTab[]>(INITIAL_TABS);
+  const [combos, setCombos] = useState<ComboOffer[]>(() =>
+    loadComboOffersFromStorage()
+  );
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
@@ -101,15 +121,82 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
     setToastMessage(message);
   }, []);
 
-  const syncCartWithProducts = useCallback((latestProducts: ProductItem[]) => {
-    setCart((prevCart) => {
-      if (prevCart.length === 0) return prevCart;
-      const byId = new Map(latestProducts.map((p) => [p.id, p]));
+  useEffect(() => {
+    saveComboOffersToStorage(combos);
+  }, [combos]);
+
+  const activeCombos = useMemo(() => {
+    return combos.filter(
+      (combo) => calculateComboPricing(combo, products).isPurchasable
+    );
+  }, [combos, products]);
+
+  const reconcileCartItems = useCallback(
+    (
+      prevCart: CartItem[],
+      latestProducts: ProductItem[],
+      latestCombos: ComboOffer[]
+    ): {nextCart: CartItem[]; changed: boolean} => {
+      if (prevCart.length === 0) return {nextCart: prevCart, changed: false};
+      const prodById = new Map(latestProducts.map((p) => [p.id, p]));
+      const comboById = new Map(latestCombos.map((c) => [c.id, c]));
       const nextCart: CartItem[] = [];
       let changed = false;
 
       for (const line of prevCart) {
-        const fresh = byId.get(line.productId);
+        if (line.itemType === 'combo' || line.variantId === 'combo-bundle') {
+          const comboId = line.comboId ?? line.productId;
+          const freshCombo = comboById.get(comboId);
+          if (!freshCombo) {
+            changed = true;
+            continue;
+          }
+          const pricing = calculateComboPricing(freshCombo, latestProducts);
+          if (!pricing.isPurchasable) {
+            changed = true;
+            continue;
+          }
+          const maxComboStock =
+            typeof freshCombo.stockQuantity === 'number'
+              ? Math.max(0, freshCombo.stockQuantity)
+              : 20;
+          const clampedQty = Math.min(line.quantity, maxComboStock);
+          if (clampedQty <= 0) {
+            changed = true;
+            continue;
+          }
+          if (
+            clampedQty !== line.quantity ||
+            pricing.finalPrice !== line.price ||
+            pricing.individualTotal !== line.originalPrice ||
+            freshCombo.name !== line.name ||
+            freshCombo.image !== line.image
+          ) {
+            changed = true;
+          }
+          nextCart.push({
+            ...line,
+            productId: freshCombo.id,
+            comboId: freshCombo.id,
+            itemType: 'combo',
+            slug: '',
+            name: freshCombo.name,
+            price: pricing.finalPrice,
+            originalPrice: pricing.individualTotal,
+            discountPercent: pricing.discountPercentEffective,
+            image: freshCombo.image,
+            variantId: 'combo-bundle',
+            variantName: `${pricing.totalPieceCount} Pieces Combo · ${pricing.discountBadgeLabel}`,
+            swatchHex: '#C6A15B',
+            quantity: clampedQty,
+            comboItems: pricing.resolvedItems,
+            comboDiscountLabel: pricing.discountBadgeLabel,
+            comboSavingsPerUnit: pricing.discountAmount,
+          });
+          continue;
+        }
+
+        const fresh = prodById.get(line.productId);
         if (!fresh || fresh.status === 'inactive') {
           changed = true;
           continue;
@@ -151,6 +238,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
         nextCart.push({
           ...line,
+          itemType: 'product',
           slug: fresh.slug,
           name: fresh.name,
           price: freshPrice,
@@ -161,8 +249,54 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         });
       }
 
+      return {nextCart, changed};
+    },
+    []
+  );
+
+  const syncCartWithProducts = useCallback(
+    (latestProducts: ProductItem[]) => {
+      setCart((prevCart) => {
+        const {nextCart, changed} = reconcileCartItems(
+          prevCart,
+          latestProducts,
+          combos
+        );
+        return changed ? nextCart : prevCart;
+      });
+    },
+    [combos, reconcileCartItems]
+  );
+
+  useEffect(() => {
+    setCart((prevCart) => {
+      const {nextCart, changed} = reconcileCartItems(prevCart, products, combos);
       return changed ? nextCart : prevCart;
     });
+  }, [combos, products, reconcileCartItems]);
+
+  const saveComboOffer = useCallback((combo: ComboOffer) => {
+    setCombos((prev) => {
+      const exists = prev.some((c) => c.id === combo.id);
+      if (exists) {
+        return prev.map((c) => (c.id === combo.id ? combo : c));
+      }
+      return [combo, ...prev];
+    });
+  }, []);
+
+  const toggleComboStatus = useCallback((comboId: string) => {
+    setCombos((prev) =>
+      prev.map((c) =>
+        c.id === comboId
+          ? {...c, active: !c.active, updatedAt: new Date().toISOString()}
+          : c
+      )
+    );
+  }, []);
+
+  const deleteComboOffer = useCallback((comboId: string) => {
+    setCombos((prev) => prev.filter((c) => c.id !== comboId));
   }, []);
 
   const refreshCatalog = useCallback(async () => {
@@ -196,12 +330,19 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
   const validateCartWithServer = useCallback(async (): Promise<boolean> => {
     if (cart.length === 0) return true;
+    const productLines = cart.filter((c) => c.itemType !== 'combo');
+    const comboLines = cart.filter((c) => c.itemType === 'combo');
+
+    if (productLines.length === 0) {
+      return true;
+    }
+
     try {
       const res = await fetch('/api/cart/validate', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          items: cart.map((c) => ({
+          items: productLines.map((c) => ({
             productId: c.productId,
             variantId: c.variantId,
             quantity: c.quantity,
@@ -220,7 +361,11 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         return false;
       }
       if (Array.isArray(data.items)) {
-        setCart(data.items);
+        const validatedProducts = data.items.map((item) => ({
+          ...item,
+          itemType: 'product' as const,
+        }));
+        setCart([...validatedProducts, ...comboLines]);
       }
       return true;
     } catch {
@@ -257,9 +402,8 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
     openDrawer = false
   ): Promise<{ok: boolean; message?: string}> => {
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 300));
+      await new Promise((resolve) => window.setTimeout(resolve, 260));
 
-      // Always prefer live backend product snapshot
       const liveProduct =
         products.find((p) => p.id === product.id) ?? product;
 
@@ -300,7 +444,9 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       const existingQty =
         cart.find(
           (i) =>
-            i.productId === liveProduct.id && i.variantId === selectedVariant.id
+            i.itemType !== 'combo' &&
+            i.productId === liveProduct.id &&
+            i.variantId === selectedVariant.id
         )?.quantity ?? 0;
 
       if (existingQty + quantity > availableStock) {
@@ -312,6 +458,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       setCart((prev) => {
         const existingIndex = prev.findIndex(
           (item) =>
+            item.itemType !== 'combo' &&
             item.productId === liveProduct.id &&
             item.variantId === selectedVariant.id
         );
@@ -319,6 +466,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
           const updated = [...prev];
           updated[existingIndex] = {
             ...updated[existingIndex],
+            itemType: 'product',
             price: unitPrice,
             originalPrice: unitOriginal,
             discountPercent: liveProduct.discountPercent ?? 0,
@@ -342,6 +490,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
             variantName: selectedVariant.name,
             swatchHex: selectedVariant.swatchHex,
             quantity,
+            itemType: 'product',
           },
         ];
       });
@@ -353,6 +502,100 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       return {ok: true};
     } catch {
       const msg = 'Unable to add item to cart. Please try again.';
+      showToast(msg);
+      return {ok: false, message: msg};
+    }
+  };
+
+  const addComboToCart = async (
+    combo: ComboOffer,
+    quantity = 1,
+    openDrawer = false
+  ): Promise<{ok: boolean; message?: string}> => {
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 260));
+      const freshCombo = combos.find((c) => c.id === combo.id) ?? combo;
+      const pricing = calculateComboPricing(freshCombo, products);
+
+      if (!freshCombo.active) {
+        const msg = `"${freshCombo.name}" is currently inactive.`;
+        showToast(msg);
+        return {ok: false, message: msg};
+      }
+      if (!pricing.isDateActive) {
+        const msg = pricing.isExpired
+          ? `"${freshCombo.name}" offer has expired.`
+          : `"${freshCombo.name}" offer starts on ${freshCombo.startDate}.`;
+        showToast(msg);
+        return {ok: false, message: msg};
+      }
+      if (!pricing.isPurchasable) {
+        const msg = `"${freshCombo.name}" has out-of-stock ornaments or insufficient stock.`;
+        showToast(msg);
+        return {ok: false, message: msg};
+      }
+
+      const maxComboStock =
+        typeof freshCombo.stockQuantity === 'number'
+          ? freshCombo.stockQuantity
+          : 20;
+      const existingQty =
+        cart.find(
+          (i) => i.itemType === 'combo' && i.productId === freshCombo.id
+        )?.quantity ?? 0;
+
+      if (existingQty + quantity > maxComboStock) {
+        const msg = `Only ${maxComboStock} combo set(s) available for ${freshCombo.name}.`;
+        showToast(msg);
+        return {ok: false, message: msg};
+      }
+
+      setCart((prev) => {
+        const existingIndex = prev.findIndex(
+          (item) =>
+            item.itemType === 'combo' && item.productId === freshCombo.id
+        );
+        const comboEntry: CartItem = {
+          productId: freshCombo.id,
+          comboId: freshCombo.id,
+          itemType: 'combo',
+          slug: '',
+          name: freshCombo.name,
+          price: pricing.finalPrice,
+          originalPrice: pricing.individualTotal,
+          discountPercent: pricing.discountPercentEffective,
+          image: freshCombo.image || pricing.resolvedItems[0]?.image || '',
+          variantId: 'combo-bundle',
+          variantName: `${pricing.totalPieceCount} Pieces Combo · ${pricing.discountBadgeLabel}`,
+          swatchHex: '#C6A15B',
+          quantity:
+            existingIndex >= 0
+              ? prev[existingIndex].quantity + quantity
+              : quantity,
+          comboItems: pricing.resolvedItems,
+          comboDiscountLabel: pricing.discountBadgeLabel,
+          comboSavingsPerUnit: pricing.discountAmount,
+        };
+
+        if (existingIndex >= 0) {
+          const updated = [...prev];
+          updated[existingIndex] = comboEntry;
+          return updated;
+        }
+        return [...prev, comboEntry];
+      });
+
+      showToast(
+        `Added "${freshCombo.name}" combo (saved ₹${pricing.discountAmount.toLocaleString(
+          'en-IN'
+        )})`
+      );
+      if (openDrawer) {
+        setCartOpen(true);
+      }
+      return {ok: true};
+    } catch {
+      const msg = 'Unable to add combo offer to bag.';
       showToast(msg);
       return {ok: false, message: msg};
     }
@@ -375,6 +618,24 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       removeFromCart(productId, variantId);
       return;
     }
+
+    if (variantId === 'combo-bundle') {
+      const targetCombo = combos.find((c) => c.id === productId);
+      const maxQty = targetCombo?.stockQuantity ?? 20;
+      const bounded = Math.min(quantity, maxQty);
+      if (quantity > maxQty) {
+        showToast(`Only ${maxQty} combo set(s) currently available.`);
+      }
+      setCart((prev) =>
+        prev.map((item) =>
+          item.productId === productId && item.variantId === variantId
+            ? {...item, quantity: bounded}
+            : item
+        )
+      );
+      return;
+    }
+
     const liveProduct = products.find((p) => p.id === productId);
     const maxQty = liveProduct?.stockQuantity ?? 99;
     const bounded = Math.min(quantity, maxQty);
@@ -404,9 +665,17 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         message: 'Invalid promo code. Try VILVAH10 or BRIDAL15.',
       };
     }
+    const individualEligible = cart.some((item) => item.itemType !== 'combo');
+    if (!individualEligible && cart.length > 0) {
+      return {
+        ok: false,
+        message:
+          'Combo offers already include an exclusive bundle discount and cannot be combined with promo coupons.',
+      };
+    }
     setCouponCode(match.code);
-    showToast(`Applied ${match.code} (${match.percent}% off)`);
-    return {ok: true, message: `${match.label} applied.`};
+    showToast(`Applied ${match.code} (${match.percent}% off individual ornaments)`);
+    return {ok: true, message: `${match.label} applied to eligible individual items.`};
   };
 
   const removeCoupon = () => {
@@ -430,16 +699,37 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
   const isWishlisted = (productId: string) => wishlistIds.includes(productId);
 
-  const {cartCount, subtotal, discountAmount, total, couponLabel} = useMemo(() => {
+  const {
+    cartCount,
+    subtotal,
+    comboSavingsTotal,
+    discountAmount,
+    total,
+    couponLabel,
+  } = useMemo(() => {
     const count = cart.reduce((sum, item) => sum + item.quantity, 0);
     const sub = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const comboSavings = cart.reduce(
+      (sum, item) =>
+        item.itemType === 'combo'
+          ? sum + (item.comboSavingsPerUnit ?? 0) * item.quantity
+          : sum,
+      0
+    );
+    // Prevent duplicate discounts: apply promo code ONLY on non-combo individual items
+    const eligibleIndividualSub = cart.reduce(
+      (sum, item) =>
+        item.itemType !== 'combo' ? sum + item.price * item.quantity : sum,
+      0
+    );
     const activeCoupon = couponCode ? SAMPLE_COUPONS[couponCode] : null;
     const discount = activeCoupon
-      ? Math.round((sub * activeCoupon.percent) / 100)
+      ? Math.round((eligibleIndividualSub * activeCoupon.percent) / 100)
       : 0;
     return {
       cartCount: count,
       subtotal: sub,
+      comboSavingsTotal: comboSavings,
       discountAmount: discount,
       total: Math.max(0, sub - discount),
       couponLabel: activeCoupon ? activeCoupon.label : null,
@@ -452,11 +742,17 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         products,
         categories,
         categoryTabs,
+        combos,
+        activeCombos,
+        saveComboOffer,
+        toggleComboStatus,
+        deleteComboOffer,
         refreshCatalog,
         validateCartWithServer,
         cart,
         cartCount,
         subtotal,
+        comboSavingsTotal,
         discountAmount,
         total,
         couponCode,
@@ -470,6 +766,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         setSearchOpen,
         setQuickViewProduct,
         addToCart,
+        addComboToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
