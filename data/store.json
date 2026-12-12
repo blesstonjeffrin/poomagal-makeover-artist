@@ -1,6 +1,57 @@
 {
   "products": [
     {
+      "id": "jwl-7a5c17fe",
+      "slug": "founder",
+      "sku": "PM-FOU-241",
+      "name": "Founder",
+      "category": "Chains",
+      "craftStyle": "Chandbali",
+      "subtitle": "Deepak",
+      "description": "Hello from Do",
+      "ritualNote": "Delivered in a cushioned Poomagal velvet keepsake box.",
+      "price": 2200,
+      "originalPrice": 2500,
+      "discountPercent": 12,
+      "discountLabel": "12% Off",
+      "tag": "New Arrival",
+      "image": "/uploads/products/40ea1a09-147c-432c-afe5-fa96877b84eb.jpg",
+      "secondaryImage": "/uploads/products/40ea1a09-147c-432c-afe5-fa96877b84eb.jpg",
+      "images": [
+        "/uploads/products/40ea1a09-147c-432c-afe5-fa96877b84eb.jpg"
+      ],
+      "imageFocus": "object-center",
+      "variants": [
+        {
+          "id": "v-jwl-7a5c17fe-gold",
+          "name": "22K Antique Gold Finish",
+          "swatchHex": "#C6A15B"
+        }
+      ],
+      "specs": [
+        {
+          "label": "Category",
+          "value": "Chains"
+        },
+        {
+          "label": "Craftsmanship",
+          "value": "Chandbali"
+        },
+        {
+          "label": "Packaging",
+          "value": "Velvet Keepsake Box Included"
+        }
+      ],
+      "rating": 5,
+      "reviewCount": 1,
+      "stockQuantity": 15,
+      "inStock": true,
+      "status": "inactive",
+      "isNewArrival": true,
+      "featured": false,
+      "updatedAt": "2026-12-12T06:41:42.144Z"
+    },
+    {
       "id": "jwl-10",
       "slug": "bridal-jadau-kundan-pearl-bangles",
       "sku": "PM-BNG-401",
@@ -63,8 +114,8 @@
         "/src/assets/images/jewellery_temple_gold_bangles.jpg"
       ],
       "stockQuantity": 18,
-      "status": "inactive",
-      "updatedAt": "2026-12-12T06:01:39.225Z"
+      "status": "active",
+      "updatedAt": "2026-12-12T06:38:35.280Z"
     },
     {
       "id": "jwl-20",
@@ -76,9 +127,9 @@
       "subtitle": "Carved Lakshmi & Mango Motifs · Antique Matte Gold Finish",
       "description": "Set of four sculpted temple gold bangles featuring intricate Lakshmi, lotus, and paisley Nakshi relief work dotted with tiny ruby and emerald kemp accents.",
       "ritualNote": "Stack all four together for a bold traditional wrist profile or pair alongside silk thread and glass bangles.",
-      "price": 3650,
+      "price": 3654,
       "originalPrice": 4200,
-      "discountLabel": "Save ₹550",
+      "discountLabel": "13% Off",
       "tag": "Set of 4",
       "image": "/src/assets/images/jewellery_temple_gold_bangles.jpg",
       "secondaryImage": "/src/assets/images/jewellery_kundan_bangles_1796378295352.jpg",
@@ -126,7 +177,7 @@
       ],
       "stockQuantity": 18,
       "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "updatedAt": "2026-12-12T06:38:42.280Z"
     },
     {
       "id": "jwl-19",
@@ -287,9 +338,9 @@
         "/src/assets/images/jewellery_traditional_rings.jpg",
         "/src/assets/images/jewellery_vanki_ring.jpg"
       ],
-      "stockQuantity": 18,
+      "stockQuantity": 16,
       "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "updatedAt": "2026-12-12T06:57:45.110Z"
     },
     {
       "id": "jwl-25",
@@ -573,9 +624,9 @@
         "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
         "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
       ],
-      "stockQuantity": 18,
+      "stockQuantity": 16,
       "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "updatedAt": "2026-12-12T06:57:45.110Z"
     },
     {
       "id": "jwl-8",
@@ -1355,9 +1406,9 @@
         "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
         "/src/assets/images/jewellery_trousseau_suite_1796378765420.jpg"
       ],
-      "stockQuantity": 18,
+      "stockQuantity": 16,
       "status": "active",
-      "updatedAt": "2026-12-11T06:35:11.050Z"
+      "updatedAt": "2026-12-12T06:57:45.110Z"
     },
     {
       "id": "jwl-18",
@@ -1697,6 +1748,69 @@
   ],
   "recentUpdates": [
     {
+      "id": "log-cdcb69e9",
+      "action": "stock",
+      "title": "Order VLV-209705 Placed",
+      "details": "3 piece(s) · ₹8,850 · Paid",
+      "timestamp": "2026-12-12T06:57:45.111Z"
+    },
+    {
+      "id": "log-4c587e36",
+      "action": "stock",
+      "title": "Order VLV-877925 Placed",
+      "details": "3 piece(s) · ₹8,850 · Paid",
+      "timestamp": "2026-12-12T06:57:32.784Z"
+    },
+    {
+      "id": "log-8a0cd298",
+      "action": "updated",
+      "title": "Updated Founder",
+      "details": "₹2,200 (12% off) · Stock 15 · inactive",
+      "timestamp": "2026-12-12T06:41:42.144Z"
+    },
+    {
+      "id": "log-48c1f65f",
+      "action": "updated",
+      "title": "Updated Founder",
+      "details": "₹2,200 (12% off) · Stock 15 · active",
+      "timestamp": "2026-12-12T06:40:34.232Z"
+    },
+    {
+      "id": "log-8d68b725",
+      "action": "updated",
+      "title": "Updated Founder",
+      "details": "₹2,200 (12% off) · Stock 15 · inactive",
+      "timestamp": "2026-12-12T06:40:33.240Z"
+    },
+    {
+      "id": "log-686bb3a1",
+      "action": "created",
+      "title": "Added Founder",
+      "details": "₹2,200 · Stock 15 · Chains",
+      "timestamp": "2026-12-12T06:40:27.370Z"
+    },
+    {
+      "id": "log-1c3f1ce3",
+      "action": "updated",
+      "title": "Updated 22K Temple Gold Nakshi Bangles (Set of 4)",
+      "details": "₹3,654 (13% off) · Stock 18 · active",
+      "timestamp": "2026-12-12T06:38:42.280Z"
+    },
+    {
+      "id": "log-5de9a908",
+      "action": "updated",
+      "title": "Updated 22K Temple Gold Nakshi Bangles (Set of 4)",
+      "details": "₹3,654 (13% off) · Stock 18 · inactive",
+      "timestamp": "2026-12-12T06:38:38.625Z"
+    },
+    {
+      "id": "log-a7f55fd0",
+      "action": "updated",
+      "title": "Updated Bridal Jadau Kundan & Pearl Bangles (Pair)",
+      "details": "₹2,763 (15% off) · Stock 18 · active",
+      "timestamp": "2026-12-12T06:38:35.281Z"
+    },
+    {
       "id": "log-3ac8d920",
       "action": "updated",
       "title": "Updated Bridal Jadau Kundan & Pearl Bangles (Pair)",
@@ -1732,8 +1846,199 @@
       "timestamp": "2026-12-11T06:35:11.050Z"
     }
   ],
-  "orders": [],
-  "orderStatusHistory": [],
-  "paymentTransactions": [],
+  "orders": [
+    {
+      "id": "VLV-209705",
+      "createdAt": "2026-12-12T06:57:45.110Z",
+      "updatedAt": "2026-12-12T06:57:45.110Z",
+      "orderStatus": "New Order",
+      "customer": {
+        "fullName": "Ananya Ramesh (Sample)",
+        "phone": "9629958833",
+        "email": "sample.client@example.com"
+      },
+      "delivery": {
+        "address": "Salem, Tamil Nadu",
+        "city": "Salem",
+        "state": "Tamil Nadu",
+        "postalCode": "636001",
+        "instructions": "Call prior to delivery.",
+        "method": "courier"
+      },
+      "items": [
+        {
+          "productId": "jwl-24",
+          "productName": "Heritage Temple Kundan Statement Ring",
+          "productImage": "/src/assets/images/jewellery_traditional_rings.jpg",
+          "category": "Rings",
+          "variantName": "Sunburst Floral Kundan",
+          "quantity": 1,
+          "originalUnitPrice": 1400,
+          "discountAppliedPerUnit": 250,
+          "finalUnitPrice": 1150,
+          "subtotal": 1150
+        },
+        {
+          "productId": "jwl-9",
+          "productName": "Antique Temple Kemp Bridal Choker",
+          "productImage": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+          "category": "Bridal Collection",
+          "variantName": "Antique Temple Gold",
+          "quantity": 1,
+          "originalUnitPrice": 6200,
+          "discountAppliedPerUnit": 800,
+          "finalUnitPrice": 5400,
+          "subtotal": 5400
+        },
+        {
+          "productId": "jwl-7",
+          "productName": "Radiant Moissanite Polki Jhumkas",
+          "productImage": "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+          "category": "Earrings",
+          "variantName": "Kemp Ruby & Green",
+          "quantity": 1,
+          "originalUnitPrice": 2650,
+          "discountAppliedPerUnit": 350,
+          "finalUnitPrice": 2300,
+          "subtotal": 2300
+        }
+      ],
+      "payment": {
+        "method": "upi",
+        "methodLabel": "UPI / QR Payment",
+        "status": "Paid",
+        "transactionId": "TXN-209A11A8-A",
+        "amountPaid": 8850,
+        "refundAmount": 0,
+        "verifiedAt": "2026-12-12T06:57:45.110Z"
+      },
+      "summary": {
+        "totalOriginalAmount": 10250,
+        "totalProductAmount": 8850,
+        "productDiscountAmount": 1400,
+        "couponCode": null,
+        "couponDiscountAmount": 0,
+        "totalDiscount": 1400,
+        "shippingCharges": 0,
+        "taxAmount": 0,
+        "finalOrderAmount": 8850
+      }
+    },
+    {
+      "id": "VLV-877925",
+      "createdAt": "2026-12-12T06:57:32.783Z",
+      "updatedAt": "2026-12-12T06:57:32.783Z",
+      "orderStatus": "New Order",
+      "customer": {
+        "fullName": "Ananya Ramesh (Sample)",
+        "phone": "9629958833",
+        "email": "sample.client@example.com"
+      },
+      "delivery": {
+        "address": "Salem, Tamil Nadu",
+        "city": "Salem",
+        "state": "Tamil Nadu",
+        "postalCode": "636001",
+        "instructions": "Call prior to delivery.",
+        "method": "courier"
+      },
+      "items": [
+        {
+          "productId": "jwl-24",
+          "productName": "Heritage Temple Kundan Statement Ring",
+          "productImage": "/src/assets/images/jewellery_traditional_rings.jpg",
+          "category": "Rings",
+          "variantName": "Sunburst Floral Kundan",
+          "quantity": 1,
+          "originalUnitPrice": 1400,
+          "discountAppliedPerUnit": 250,
+          "finalUnitPrice": 1150,
+          "subtotal": 1150
+        },
+        {
+          "productId": "jwl-9",
+          "productName": "Antique Temple Kemp Bridal Choker",
+          "productImage": "/src/assets/images/jewellery_bridal_choker_1796378295747.jpg",
+          "category": "Bridal Collection",
+          "variantName": "Antique Temple Gold",
+          "quantity": 1,
+          "originalUnitPrice": 6200,
+          "discountAppliedPerUnit": 800,
+          "finalUnitPrice": 5400,
+          "subtotal": 5400
+        },
+        {
+          "productId": "jwl-7",
+          "productName": "Radiant Moissanite Polki Jhumkas",
+          "productImage": "/src/assets/images/jewellery_temple_jhumkas_1796378295621.jpg",
+          "category": "Earrings",
+          "variantName": "Kemp Ruby & Green",
+          "quantity": 1,
+          "originalUnitPrice": 2650,
+          "discountAppliedPerUnit": 350,
+          "finalUnitPrice": 2300,
+          "subtotal": 2300
+        }
+      ],
+      "payment": {
+        "method": "upi",
+        "methodLabel": "UPI / QR Payment",
+        "status": "Paid",
+        "transactionId": "TXN-E4B83C09-6",
+        "amountPaid": 8850,
+        "refundAmount": 0,
+        "verifiedAt": "2026-12-12T06:57:32.783Z"
+      },
+      "summary": {
+        "totalOriginalAmount": 10250,
+        "totalProductAmount": 8850,
+        "productDiscountAmount": 1400,
+        "couponCode": null,
+        "couponDiscountAmount": 0,
+        "totalDiscount": 1400,
+        "shippingCharges": 0,
+        "taxAmount": 0,
+        "finalOrderAmount": 8850
+      }
+    }
+  ],
+  "orderStatusHistory": [
+    {
+      "id": "osh-bc301b6b",
+      "orderId": "VLV-209705",
+      "previousStatus": null,
+      "newStatus": "New Order",
+      "updatedAt": "2026-12-12T06:57:45.110Z",
+      "note": "Order placed via storefront checkout."
+    },
+    {
+      "id": "osh-76e83206",
+      "orderId": "VLV-877925",
+      "previousStatus": null,
+      "newStatus": "New Order",
+      "updatedAt": "2026-12-12T06:57:32.783Z",
+      "note": "Order placed via storefront checkout."
+    }
+  ],
+  "paymentTransactions": [
+    {
+      "id": "pay-b22d3a31",
+      "orderId": "VLV-209705",
+      "transactionRef": "TXN-209A11A8-A",
+      "method": "upi",
+      "status": "Paid",
+      "amount": 8850,
+      "createdAt": "2026-12-12T06:57:45.110Z"
+    },
+    {
+      "id": "pay-d07925e3",
+      "orderId": "VLV-877925",
+      "transactionRef": "TXN-E4B83C09-6",
+      "method": "upi",
+      "status": "Paid",
+      "amount": 8850,
+      "createdAt": "2026-12-12T06:57:32.783Z"
+    }
+  ],
   "refundRecords": []
 }
