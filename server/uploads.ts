@@ -2,7 +2,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads');
+import {RUNTIME_UPLOADS_DIR} from './runtimePaths';
+
+export const UPLOADS_ROOT = RUNTIME_UPLOADS_DIR;
 export const PRODUCT_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'products');
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per photo

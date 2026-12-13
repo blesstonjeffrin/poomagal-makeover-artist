@@ -11,12 +11,18 @@ interface SessionRecord {
   expiresAt: number;
 }
 
+interface SignedSessionPayload {
+  iat: number;
+  exp: number;
+  jti: string;
+}
+
 interface RateLimitRecord {
   failures: number;
   resetAt: number;
 }
 
-const activeSessions = new Map<string, SessionRecord>();
+const revokedTokenIds = new Set<string>();
 const loginFailures = new Map<string, RateLimitRecord>();
 
 function getConfiguredAdminPassword(): string {
@@ -25,6 +31,22 @@ function getConfiguredAdminPassword(): string {
     return configured;
   }
   return '1234';
+}
+
+function getSessionSecret(): Buffer {
+  const explicit = process.env.SESSION_SECRET;
+  const seed =
+    typeof explicit === 'string' && explicit.length >= 16
+      ? explicit
+      : `vilvah-session-hmac::${getConfiguredAdminPassword()}`;
+  return crypto.createHash('sha256').update(seed, 'utf8').digest();
+}
+
+function signPayload(encodedPayload: string): string {
+  return crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encodedPayload, 'utf8')
+    .digest('base64url');
 }
 
 function sha256Buffer(value: string): Buffer {
@@ -113,12 +135,17 @@ export function clearLoginFailures(req: Request): void {
 }
 
 export function createAdminSession(res: Response, req: Request): void {
-  const token = crypto.randomBytes(32).toString('hex');
   const now = Date.now();
-  activeSessions.set(token, {
-    createdAt: now,
-    expiresAt: now + SESSION_TTL_MS,
-  });
+  const payload: SignedSessionPayload = {
+    iat: now,
+    exp: now + SESSION_TTL_MS,
+    jti: crypto.randomBytes(16).toString('hex'),
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf8').toString(
+    'base64url'
+  );
+  const signature = signPayload(encodedPayload);
+  const token = `${encodedPayload}.${signature}`;
 
   const isHttps =
     req.secure || req.headers['x-forwarded-proto'] === 'https';
@@ -130,7 +157,7 @@ export function createAdminSession(res: Response, req: Request): void {
     'SameSite=Lax',
     `Max-Age=${maxAgeSeconds}`,
   ];
-  if (isHttps && process.env.NODE_ENV === 'production') {
+  if (isHttps && (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL))) {
     parts.push('Secure');
   }
   res.setHeader('Set-Cookie', parts.join('; '));
@@ -141,26 +168,72 @@ export function getAdminSession(req: Request): SessionRecord | null {
   const token = cookies[ADMIN_SESSION_COOKIE];
   if (!token) return null;
 
-  const session = activeSessions.get(token);
-  if (!session) return null;
+  const dotIdx = token.indexOf('.');
+  if (dotIdx <= 0) return null;
+  const encodedPayload = token.slice(0, dotIdx);
+  const signature = token.slice(dotIdx + 1);
+  if (!encodedPayload || !signature) return null;
 
-  if (Date.now() > session.expiresAt) {
-    activeSessions.delete(token);
+  const expectedSig = signPayload(encodedPayload);
+  const sigBuf = Buffer.from(signature, 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
     return null;
   }
-  return session;
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(encodedPayload, 'base64url').toString('utf8')
+    ) as Partial<SignedSessionPayload>;
+    if (
+      typeof parsed.iat !== 'number' ||
+      typeof parsed.exp !== 'number' ||
+      typeof parsed.jti !== 'string'
+    ) {
+      return null;
+    }
+    if (revokedTokenIds.has(parsed.jti)) return null;
+    if (Date.now() > parsed.exp) return null;
+    return {createdAt: parsed.iat, expiresAt: parsed.exp};
+  } catch {
+    return null;
+  }
 }
 
 export function destroyAdminSession(req: Request, res: Response): void {
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[ADMIN_SESSION_COOKIE];
   if (token) {
-    activeSessions.delete(token);
+    const dotIdx = token.indexOf('.');
+    if (dotIdx > 0) {
+      try {
+        const parsed = JSON.parse(
+          Buffer.from(token.slice(0, dotIdx), 'base64url').toString('utf8')
+        ) as Partial<SignedSessionPayload>;
+        if (typeof parsed.jti === 'string') {
+          revokedTokenIds.add(parsed.jti);
+        }
+      } catch {
+        // ignore malformed cookie on logout
+      }
+    }
   }
-  res.setHeader(
-    'Set-Cookie',
-    `${ADMIN_SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
-  );
+  const isHttps =
+    req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const parts = [
+    `${ADMIN_SESSION_COOKIE}=`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=0',
+  ];
+  if (isHttps && (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL))) {
+    parts.push('Secure');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction): void {

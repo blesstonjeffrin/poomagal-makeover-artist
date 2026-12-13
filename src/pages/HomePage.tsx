@@ -23,6 +23,7 @@ import {
   TESTIMONIALS,
 } from '../data/siteData';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
+import {BrandLogo} from '../components/BrandLogo';
 import {usePrefersReducedMotion} from '../hooks/useScrollReveal';
 import {useStore} from '../context/StoreContext';
 import {ImageWithFallback} from '../components/ImageWithFallback';
@@ -436,9 +437,12 @@ export const HomePage: React.FC = () => {
         <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-14 py-14 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div key={heroSlide.id} className="lg:col-span-7 space-y-5">
-              <p className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D4AF72] animate-fade-up-soft">
-                {heroSlide.kicker}
-              </p>
+              <div className="inline-flex items-center gap-3 animate-fade-up-soft">
+                <BrandLogo size="md" />
+                <p className="text-xs sm:text-sm tracking-[0.2em] uppercase text-[#D4AF72]">
+                  {heroSlide.kicker}
+                </p>
+              </div>
               <h1
                 style={{animationDelay: '90ms'}}
                 className="font-serif text-[clamp(2.65rem,5.2vw,4.95rem)] font-medium leading-[1.02] text-[#FFFFFF] animate-fade-up-soft"

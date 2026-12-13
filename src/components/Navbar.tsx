@@ -5,6 +5,7 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useStore} from '../context/StoreContext';
 import {ASSETS, BUSINESS_INFO} from '../data/siteData';
 import {ImageWithFallback} from './ImageWithFallback';
+import {BrandLogo} from './BrandLogo';
 
 const NAV_LINKS = [
   {label: 'Collections', to: '/shop?category=Bridal%20Collection', hasMenu: 'collections' as const},
@@ -89,14 +90,15 @@ export const Navbar: React.FC = () => {
         }`}
       >
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6">
-          {/* Zone 1: Brand Wordmark */}
+          {/* Zone 1: Brand Wordmark & Logo */}
           <Link
             to="/"
-            className={`font-serif font-semibold tracking-[0.04em] text-[#FFFFFF] whitespace-nowrap truncate max-w-[56vw] sm:max-w-none shrink-0 transition-[font-size] duration-300 ${
+            className={`inline-flex items-center gap-2.5 font-serif font-semibold tracking-[0.04em] text-[#FFFFFF] whitespace-nowrap max-w-[64vw] sm:max-w-none shrink-0 transition-[font-size] duration-300 ${
               scrolled ? 'text-sm sm:text-lg lg:text-xl' : 'text-base sm:text-xl lg:text-[22px]'
             }`}
           >
-            {BUSINESS_INFO.brandName}
+            <BrandLogo size={scrolled ? 'xs' : 'sm'} />
+            <span className="truncate">{BUSINESS_INFO.brandName}</span>
           </Link>
 
           {/* Zone 2: 5 concise single-line links with luxury Mega-Menu */}
@@ -401,9 +403,16 @@ export const Navbar: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between pb-6 border-b border-[#D4AF72]/25">
-                  <span className="font-serif text-2xl font-semibold text-[#064E3B]">
-                    {BUSINESS_INFO.brandName}
-                  </span>
+                  <Link
+                    to="/"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex items-center gap-2.5 min-w-0"
+                  >
+                    <BrandLogo size="md" />
+                    <span className="font-serif text-xl font-semibold text-[#064E3B] truncate">
+                      {BUSINESS_INFO.brandName}
+                    </span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}

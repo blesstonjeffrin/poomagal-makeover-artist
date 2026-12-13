@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {ExternalLink, MapPin, MessageCircle, Phone, Video} from 'lucide-react';
 import {BUSINESS_INFO} from '../data/siteData';
 import {Reveal} from './Reveal';
+import {BrandLogo} from './BrandLogo';
 
 export const Footer: React.FC = () => {
   return (
@@ -12,9 +13,12 @@ export const Footer: React.FC = () => {
           <Reveal className="lg:col-span-4 space-y-4">
             <Link
               to="/"
-              className="font-serif text-2xl sm:text-[28px] font-medium tracking-tight text-[#FFFFFF] inline-block leading-snug"
+              className="inline-flex items-center gap-3.5 group"
             >
-              {BUSINESS_INFO.brandFullHeader}
+              <BrandLogo size="md" />
+              <span className="font-serif text-xl sm:text-2xl font-medium tracking-tight text-[#FFFFFF] leading-snug">
+                {BUSINESS_INFO.brandFullHeader}
+              </span>
             </Link>
             <p className="text-sm text-[#FAF8F2]/85 leading-relaxed max-w-sm">
               {BUSINESS_INFO.tagline}

@@ -4,11 +4,11 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  Gem,
   Lock,
   ShieldCheck,
 } from 'lucide-react';
 import {usePageMeta} from '../../hooks/usePageMeta';
+import {BrandLogo} from '../../components/BrandLogo';
 
 export const AdminLoginPage: React.FC = () => {
   usePageMeta(
@@ -57,11 +57,20 @@ export const AdminLoginPage: React.FC = () => {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({password}),
       });
-      const data = (await res.json()) as {
+      const rawText = await res.text();
+      let data: {
         ok?: boolean;
         authenticated?: boolean;
         error?: string;
-      };
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        setError(
+          `Authentication API returned an unexpected response (HTTP ${res.status}). Ensure /api serverless functions are deployed.`
+        );
+        return;
+      }
       if (!res.ok || !data.authenticated) {
         setError(data.error ?? 'Incorrect admin password. Please try again.');
         return;
@@ -90,9 +99,7 @@ export const AdminLoginPage: React.FC = () => {
       <main className="max-w-md w-full mx-auto my-auto py-8 animate-admin-in">
         <div className="bg-[#FFFFFF] text-[#25251F] rounded-2xl border border-[#C6A15B]/50 shadow-[0_24px_60px_-18px_rgba(2,44,34,0.75)] overflow-hidden">
           <div className="bg-[#064E3B] px-8 py-7 border-b border-[#C6A15B]/40 text-center space-y-2.5">
-            <div className="w-12 h-12 rounded-xl bg-[#022C22] border border-[#C6A15B]/80 mx-auto flex items-center justify-center shadow-sm">
-              <Gem className="w-5 h-5 text-[#C6A15B]" strokeWidth={1.75} />
-            </div>
+            <BrandLogo size="lg" className="mx-auto shadow-sm" />
             <div>
               <p className="text-[11px] tracking-[0.22em] uppercase text-[#C6A15B] font-semibold">
                 VILVAH BRIDAL JEWELLERY · SALEM

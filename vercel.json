@@ -1,8 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "{data/**,uploads/**}"
+    }
+  },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|src/assets/|uploads/|favicon\\.ico|robots\\.txt).*)",
+      "source": "/uploads/(.*)",
+      "destination": "/api/uploads/$1"
+    },
+    {
+      "source": "/((?!api/|assets/|src/assets/|uploads/|vilvah-logo\\.jpg|favicon\\.ico|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ]

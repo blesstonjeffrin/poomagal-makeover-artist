@@ -43,6 +43,7 @@ import type {
 import {useStore} from '../../context/StoreContext';
 import {formatINR, usePageMeta} from '../../hooks/usePageMeta';
 import {AdminProductForm} from '../../components/admin/AdminProductForm';
+import {BrandLogo} from '../../components/BrandLogo';
 import {AdminOrdersSection} from '../../components/admin/AdminOrdersSection';
 import {AdminCombosSection} from '../../components/admin/AdminCombosSection';
 import {AdminSalesSection} from '../../components/admin/AdminSalesSection';
@@ -618,9 +619,7 @@ export const AdminDashboardPage: React.FC = () => {
     return (
       <div className="admin-shell min-h-screen bg-[#022C22] text-[#FAF8F2] flex items-center justify-center px-4">
         <div className="text-center space-y-2.5">
-          <div className="w-11 h-11 rounded-xl bg-[#064E3B] border border-[#C6A15B]/70 mx-auto flex items-center justify-center">
-            <Gem className="w-5 h-5 text-[#C6A15B]" />
-          </div>
+          <BrandLogo size="md" className="mx-auto" />
           <p className="text-sm font-semibold tracking-wider text-[#C6A15B] uppercase">
             VILVAH BRIDAL JEWELLERY · SALEM
           </p>
@@ -671,9 +670,7 @@ export const AdminDashboardPage: React.FC = () => {
           } pb-4 border-b border-[#FAF8F2]/10`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#064E3B] border border-[#C6A15B]/70 flex items-center justify-center shrink-0">
-              <Gem className="w-4 h-4 text-[#C6A15B]" />
-            </div>
+            <BrandLogo size="sm" />
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-xs font-semibold tracking-wider text-[#FFFFFF] truncate">
@@ -833,6 +830,7 @@ export const AdminDashboardPage: React.FC = () => {
             >
               <Menu className="w-4 h-4" />
             </button>
+            <BrandLogo size="xs" className="lg:hidden" />
             <div className="min-w-0">
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-[#77766F]">
                 <span>VILVAH Admin</span>
@@ -953,9 +951,7 @@ export const AdminDashboardPage: React.FC = () => {
                 }}
                 className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-lg border border-[#E6E1D6] bg-[#FFFFFF] hover:bg-[#FAF8F2] transition-colors"
               >
-                <span className="w-7 h-7 rounded-md bg-[#064E3B] text-[#C6A15B] text-[11px] font-semibold inline-flex items-center justify-center">
-                  VA
-                </span>
+                <BrandLogo size="xs" />
                 <div className="hidden sm:block text-left leading-tight">
                   <p className="text-xs font-semibold text-[#25251F]">Admin</p>
                   <p className="text-[10px] text-[#77766F]">Salem Showroom</p>
@@ -964,12 +960,15 @@ export const AdminDashboardPage: React.FC = () => {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-52 rounded-xl bg-[#FFFFFF] border border-[#E6E1D6] shadow-xl p-1.5 z-40 animate-admin-in text-xs">
-                  <div className="px-3 py-2 border-b border-[#F1EDE3]">
-                    <p className="font-semibold text-[#25251F]">
-                      VILVAH BRIDAL JEWELLERY
-                    </p>
-                    <p className="text-[10px] text-[#77766F]">Salem · Admin Session</p>
+                <div className="absolute right-0 mt-2 w-56 rounded-xl bg-[#FFFFFF] border border-[#E6E1D6] shadow-xl p-1.5 z-40 animate-admin-in text-xs">
+                  <div className="flex items-center gap-2.5 px-3 py-2 border-b border-[#F1EDE3]">
+                    <BrandLogo size="xs" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#25251F] truncate">
+                        VILVAH BRIDAL JEWELLERY
+                      </p>
+                      <p className="text-[10px] text-[#77766F]">Salem · Admin Session</p>
+                    </div>
                   </div>
                   <Link
                     to="/"

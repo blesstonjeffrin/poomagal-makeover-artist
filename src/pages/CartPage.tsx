@@ -4,6 +4,7 @@ import {ArrowLeft, Layers, Minus, Plus, Tag, Trash2, X} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
 import {ProductMedia} from '../components/ProductMedia';
+import {BrandLogo} from '../components/BrandLogo';
 
 export const CartPage: React.FC = () => {
   usePageMeta(
@@ -48,11 +49,14 @@ export const CartPage: React.FC = () => {
     <div className="bg-[#064E3B] text-[#FAF8F2] min-h-screen py-12 lg:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D4AF72]/35 pb-6">
-          <div>
-            <p className="text-xs text-[#D4AF72] font-medium">VILVAH BRIDAL JEWELLERY | SALEM · Shopping Bag</p>
-            <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF] mt-1">
-              Shopping Bag
-            </h1>
+          <div className="flex items-center gap-3.5">
+            <BrandLogo size="md" />
+            <div>
+              <p className="text-xs text-[#D4AF72] font-medium">VILVAH BRIDAL JEWELLERY | SALEM · Shopping Bag</p>
+              <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF] mt-1">
+                Shopping Bag
+              </h1>
+            </div>
           </div>
           <Link
             to="/shop"

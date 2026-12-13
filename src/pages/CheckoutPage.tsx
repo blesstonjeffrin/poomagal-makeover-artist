@@ -4,6 +4,7 @@ import {CheckCircle2, CreditCard, ShieldCheck, Smartphone, Sparkles, Truck} from
 import {useStore} from '../context/StoreContext';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
 import type {CartItem} from '../types';
+import {BrandLogo} from '../components/BrandLogo';
 
 type PaymentConcept = 'upi' | 'card' | 'cod';
 type DeliveryOption = 'courier' | 'pickup';
@@ -277,12 +278,17 @@ export const CheckoutPage: React.FC = () => {
     <div className="bg-[#064E3B] text-[#FAF8F2] min-h-screen py-12 lg:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="space-y-2 border-b border-[#D4AF72]/35 pb-6">
-          <p className="text-xs text-[#D4AF72] font-medium">
-            VILVAH BRIDAL JEWELLERY | SALEM · Checkout Preview
-          </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF]">
-            Checkout
-          </h1>
+          <div className="flex items-center gap-3.5">
+            <BrandLogo size="md" />
+            <div>
+              <p className="text-xs text-[#D4AF72] font-medium">
+                VILVAH BRIDAL JEWELLERY | SALEM · Checkout Preview
+              </p>
+              <h1 className="font-serif text-4xl sm:text-5xl font-medium text-[#FFFFFF]">
+                Checkout
+              </h1>
+            </div>
+          </div>
           <p className="text-sm text-[#FAF8F2]/85">
             Verify your delivery details and preferred payment option for your selected ornaments.
           </p>

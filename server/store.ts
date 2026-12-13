@@ -21,11 +21,9 @@ import type {
   RefundRecord,
 } from '../src/types';
 import {deleteUploadedProductImage} from './uploads';
+import {resolveWritableDataFile} from './runtimePaths';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const STORE_FILE = path.join(DATA_DIR, 'store.json');
-
-fs.mkdirSync(DATA_DIR, {recursive: true});
+const STORE_FILE = resolveWritableDataFile('store.json');
 
 export interface StoreDatabase {
   products: ProductItem[];

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {ASSETS} from '../src/data/siteData';
+import {resolveWritableDataFile} from './runtimePaths';
 import type {
   OrderItemSnapshot,
   OrderRecord,
@@ -13,10 +14,7 @@ import type {
   RefundRecord,
 } from '../src/types';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DEMO_STORE_FILE = path.join(DATA_DIR, 'demo_store.json');
-
-fs.mkdirSync(DATA_DIR, {recursive: true});
+const DEMO_STORE_FILE = resolveWritableDataFile('demo_store.json');
 
 export interface DemoStoreDatabase {
   orders: OrderRecord[];
