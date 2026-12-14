@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   AlertTriangle,
   Calendar,
@@ -24,6 +24,11 @@ import {
   computeRawComboNumbers,
   getTodayISTYMD,
 } from '../../utils/comboPricing';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {
+  ImageOptimizationQueuePanel,
+  useImageOptimizationQueue,
+} from './ImageOptimizationQueue';
 
 interface AdminCombosSectionProps {
   onSuccess: (msg: string) => void;
@@ -43,8 +48,24 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
   onSuccess,
   onError,
 }) => {
-  const {products, combos, saveComboOffer, toggleComboStatus, deleteComboOffer} =
-    useStore();
+  const {
+    products,
+    combos,
+    saveComboOffer,
+    toggleComboStatus,
+    deleteComboOffer,
+    refreshCombos,
+  } = useStore();
+
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      void refreshCombos(true).catch((err) => {
+        onError(
+          err instanceof Error ? err.message : 'Unable to load combo offers.'
+        );
+      });
+    }
+  }, [refreshCombos, onError]);
 
   const todayIST = getTodayISTYMD();
   const [search, setSearch] = useState('');
@@ -67,21 +88,38 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
   const [expiryDate, setExpiryDate] = useState('2027-12-31');
   const [stockQuantity, setStockQuantity] = useState('15');
   const [active, setActive] = useState(true);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [savingCombo, setSavingCombo] = useState(false);
+
+  const comboImageQueue = useImageOptimizationQueue({
+    onUploaded: (url) => {
+      setImage(url);
+      onSuccess(
+        isSupabaseConfigured
+          ? 'Optimized combo image uploaded to Supabase Storage.'
+          : 'Optimized combo image uploaded.'
+      );
+    },
+    onError,
+  });
+  const uploadingImage = comboImageQueue.hasUploading;
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [deletingCombo, setDeletingCombo] = useState(false);
 
   // View & Delete Modals
   const [viewingCombo, setViewingCombo] = useState<ComboOffer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ComboOffer | null>(null);
 
   const openCreateModal = () => {
+    const defaultPicks = products
+      .filter((p) => p.status !== 'inactive' && p.inStock)
+      .slice(0, 2)
+      .map((p) => ({productId: p.id, quantity: 1}));
+    comboImageQueue.clearQueue();
     setEditingId(null);
     setName('');
     setDescription('');
     setImage(ASSETS.jewelleryTempleGoldBangles);
-    setSelectedItems([
-      {productId: 'jwl-20', quantity: 1},
-      {productId: 'jwl-19', quantity: 1},
-    ]);
+    setSelectedItems(defaultPicks);
     setProductPickerQuery('');
     setDiscountType('percentage');
     setDiscountValue('15');
@@ -93,6 +131,7 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
   };
 
   const openEditModal = (combo: ComboOffer) => {
+    comboImageQueue.clearQueue();
     setEditingId(combo.id);
     setName(combo.name);
     setDescription(combo.description);
@@ -162,45 +201,13 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
     );
   };
 
-  const handleUploadComboImage = async (files: FileList | null) => {
+  const handleUploadComboImage = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const file = files[0];
-    setUploadingImage(true);
-    try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () =>
-          typeof reader.result === 'string'
-            ? resolve(reader.result)
-            : reject(new Error('Failed to read image'));
-        reader.onerror = () => reject(new Error('Failed to read image'));
-        reader.readAsDataURL(file);
-      });
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          images: [{filename: file.name, mimeType: file.type, dataBase64: base64}],
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        urls?: string[];
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.urls?.[0]) {
-        throw new Error(data.error ?? 'Image upload failed.');
-      }
-      setImage(data.urls[0]);
-      onSuccess('Combo offer image uploaded.');
-    } catch (err) {
-      onError(err instanceof Error ? err.message : 'Unable to upload combo image.');
-    } finally {
-      setUploadingImage(false);
-    }
+    comboImageQueue.clearQueue();
+    comboImageQueue.enqueueFiles(files, {maxFiles: 1});
   };
 
-  const handleSubmitForm = (e: React.FormEvent) => {
+  const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (name.trim().length < 3) {
@@ -235,45 +242,72 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
       onError('Start date cannot be later than expiry date.');
       return;
     }
+    if (comboImageQueue.hasOptimizing) {
+      onError('Please wait for combo image optimization to finish before saving.');
+      return;
+    }
+
     const parsedStock = Math.max(0, Math.floor(Number(stockQuantity) || 0));
 
-    const nowIso = new Date().toISOString();
-    const nextCombo: ComboOffer = {
-      id:
-        editingId ??
-        `combo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-      name: name.trim(),
-      description:
-        description.trim() ||
-        `Curated ${selectedItems.length}-piece jewellery bundle at special savings.`,
-      image:
-        image.trim() ||
-        livePreviewPricing.resolved[0]?.prod.image ||
-        ASSETS.jewelleryTempleGoldBangles,
-      items: selectedItems,
-      discountType,
-      discountValue: rawDisc,
-      startDate,
-      expiryDate,
-      stockQuantity: parsedStock,
-      active,
-      isSample: true,
-      createdAt:
-        editingId
-          ? combos.find((c) => c.id === editingId)?.createdAt ?? nowIso
-          : nowIso,
-      updatedAt: nowIso,
-    };
+    setSavingCombo(true);
+    try {
+      let resolvedImageUrl = image.trim();
+      if (comboImageQueue.readyCount > 0) {
+        const batch = await comboImageQueue.uploadAllReady();
+        if (batch.failedCount > 0) {
+          throw new Error('Combo image upload failed. Please check the optimization queue.');
+        }
+        if (batch.uploadedUrls[0]) {
+          resolvedImageUrl = batch.uploadedUrls[0];
+          setImage(resolvedImageUrl);
+        }
+      }
 
-    saveComboOffer(nextCombo);
-    setFormOpen(false);
-    onSuccess(
-      editingId
-        ? `Updated combo offer "${nextCombo.name}".`
-        : `Created combo offer "${nextCombo.name}" (Final Price ${formatINR(
-            livePreviewPricing.finalPrice
-          )}).`
-    );
+      const nowIso = new Date().toISOString();
+      const nextCombo: ComboOffer = {
+        id:
+          editingId ??
+          `combo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: name.trim(),
+        description:
+          description.trim() ||
+          `Curated ${selectedItems.length}-piece jewellery bundle at special savings.`,
+        image:
+          resolvedImageUrl ||
+          livePreviewPricing.resolved[0]?.prod.image ||
+          ASSETS.jewelleryTempleGoldBangles,
+        items: selectedItems,
+        discountType,
+        discountValue: rawDisc,
+        startDate,
+        expiryDate,
+        stockQuantity: parsedStock,
+        active,
+        isSample: !isSupabaseConfigured,
+        createdAt:
+          editingId
+            ? combos.find((c) => c.id === editingId)?.createdAt ?? nowIso
+            : nowIso,
+        updatedAt: nowIso,
+      };
+
+      const saved = await saveComboOffer(nextCombo);
+      comboImageQueue.clearQueue();
+      setFormOpen(false);
+      onSuccess(
+        editingId
+          ? `Updated combo offer "${saved.name}".`
+          : `Created combo offer "${saved.name}" (Final Price ${formatINR(
+              livePreviewPricing.finalPrice
+            )}).`
+      );
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : 'Unable to save combo offer.'
+      );
+    } finally {
+      setSavingCombo(false);
+    }
   };
 
   const comboSummaries = useMemo(() => {
@@ -309,8 +343,10 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
               <Gift className="w-4 h-4 text-[#C6A15B]" />
               Combo Offers Management
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">
-              Frontend Combo Store · Ready for Supabase Sync
+            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#10B981]/30 text-[10px] font-semibold">
+              {isSupabaseConfigured
+                ? 'Supabase Live Combo Store · RLS Protected'
+                : 'Local Fallback Combo Store'}
             </span>
           </div>
           <p className="text-xs text-[#77766F]">
@@ -489,21 +525,37 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            toggleComboStatus(combo.id);
-                            onSuccess(
-                              combo.active
-                                ? `Deactivated combo "${combo.name}". Hidden from customers.`
-                                : `Activated combo "${combo.name}".`
-                            );
+                          disabled={togglingId === combo.id}
+                          onClick={async () => {
+                            setTogglingId(combo.id);
+                            try {
+                              await toggleComboStatus(combo.id);
+                              onSuccess(
+                                combo.active
+                                  ? `Deactivated combo "${combo.name}". Hidden from customers.`
+                                  : `Activated combo "${combo.name}".`
+                              );
+                            } catch (err) {
+                              onError(
+                                err instanceof Error
+                                  ? err.message
+                                  : 'Unable to update combo status.'
+                              );
+                            } finally {
+                              setTogglingId(null);
+                            }
                           }}
-                          className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-colors ${
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-colors disabled:opacity-50 ${
                             combo.active
                               ? 'border-[#C6A15B] bg-[#FAF8F2] text-[#064E3B] hover:bg-[#F1EDE3]'
                               : 'border-[#064E3B] bg-[#064E3B] text-[#FFFFFF]'
                           }`}
                         >
-                          {combo.active ? 'Deactivate' : 'Activate'}
+                          {togglingId === combo.id
+                            ? 'Updating...'
+                            : combo.active
+                            ? 'Deactivate'
+                            : 'Activate'}
                         </button>
                         <button
                           type="button"
@@ -597,19 +649,38 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
                       </label>
                       <label className="text-[#064E3B] font-semibold cursor-pointer inline-flex items-center gap-1 hover:underline">
                         <Upload className="w-3.5 h-3.5" />
-                        {uploadingImage ? 'Uploading...' : 'Upload Photo'}
+                        {uploadingImage
+                          ? 'Uploading...'
+                          : comboImageQueue.hasOptimizing
+                          ? 'Optimizing...'
+                          : 'Upload Photo'}
                         <input
                           type="file"
-                          accept="image/jpeg,image/png,image/webp"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
                           disabled={uploadingImage}
                           onChange={(e) => {
-                            void handleUploadComboImage(e.target.files);
+                            handleUploadComboImage(e.target.files);
                             e.target.value = '';
                           }}
                           className="sr-only"
                         />
                       </label>
                     </div>
+
+                    <ImageOptimizationQueuePanel
+                      compact
+                      items={comboImageQueue.items}
+                      readyCount={comboImageQueue.readyCount}
+                      hasUploading={uploadingImage}
+                      onUploadOne={(id) => {
+                        void comboImageQueue.uploadItemById(id);
+                      }}
+                      onUploadAll={() => {
+                        void comboImageQueue.uploadAllReady();
+                      }}
+                      onRemove={comboImageQueue.removeItem}
+                      onClearAll={comboImageQueue.clearQueue}
+                    />
 
                     <div className="flex items-center gap-3">
                       <img
@@ -897,10 +968,15 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#022C22] text-[#FFFFFF] font-semibold inline-flex items-center gap-2"
+                disabled={savingCombo || uploadingImage}
+                className="px-6 py-2.5 rounded-lg bg-[#064E3B] hover:bg-[#022C22] text-[#FFFFFF] font-semibold inline-flex items-center gap-2 disabled:opacity-60"
               >
                 <CheckCircle2 className="w-4 h-4 text-[#C6A15B]" />
-                {editingId ? 'Save Combo Changes' : 'Save & Publish Combo Offer'}
+                {savingCombo
+                  ? 'Saving Combo...'
+                  : editingId
+                  ? 'Save Combo Changes'
+                  : 'Save & Publish Combo Offer'}
               </button>
             </div>
           </form>
@@ -1010,14 +1086,28 @@ export const AdminCombosSection: React.FC<AdminCombosSectionProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deleteComboOffer(deleteTarget.id);
-                  onSuccess(`Deleted combo offer "${deleteTarget.name}".`);
-                  setDeleteTarget(null);
+                disabled={deletingCombo}
+                onClick={async () => {
+                  if (!deleteTarget) return;
+                  setDeletingCombo(true);
+                  try {
+                    const delName = deleteTarget.name;
+                    await deleteComboOffer(deleteTarget.id);
+                    setDeleteTarget(null);
+                    onSuccess(`Deleted combo offer "${delName}".`);
+                  } catch (err) {
+                    onError(
+                      err instanceof Error
+                        ? err.message
+                        : 'Unable to delete combo offer.'
+                    );
+                  } finally {
+                    setDeletingCombo(false);
+                  }
                 }}
-                className="px-4 py-2 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-[#FFFFFF] font-semibold"
+                className="px-4 py-2 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-[#FFFFFF] font-semibold disabled:opacity-60"
               >
-                Yes, Delete Combo
+                {deletingCombo ? 'Deleting...' : 'Yes, Delete Combo'}
               </button>
             </div>
           </div>

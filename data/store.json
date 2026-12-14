@@ -1748,6 +1748,20 @@
   ],
   "recentUpdates": [
     {
+      "id": "log-33fc8f81",
+      "action": "updated",
+      "title": "Order VLV-209705: Order Packed",
+      "details": "Reversed \"Order Packed\" stage.",
+      "timestamp": "2026-12-14T05:21:58.117Z"
+    },
+    {
+      "id": "log-251e7868",
+      "action": "updated",
+      "title": "Order VLV-209705: Order Packed",
+      "details": "Marked \"Order Packed\" completed.",
+      "timestamp": "2026-12-14T05:21:53.612Z"
+    },
+    {
       "id": "log-cdcb69e9",
       "action": "stock",
       "title": "Order VLV-209705 Placed",
@@ -1850,8 +1864,8 @@
     {
       "id": "VLV-209705",
       "createdAt": "2026-12-12T06:57:45.110Z",
-      "updatedAt": "2026-12-12T06:57:45.110Z",
-      "orderStatus": "New Order",
+      "updatedAt": "2026-12-14T05:21:58.117Z",
+      "orderStatus": "Confirmed",
       "customer": {
         "fullName": "Ananya Ramesh (Sample)",
         "phone": "9629958833",
@@ -1922,6 +1936,50 @@
         "shippingCharges": 0,
         "taxAmount": 0,
         "finalOrderAmount": 8850
+      },
+      "fulfillment": {
+        "paymentReceivedAt": "2026-12-12T06:57:45.110Z",
+        "packedAt": null,
+        "dispatchedAt": null,
+        "deliveredAt": null,
+        "trackingNumber": null,
+        "courierName": null,
+        "receiptNumber": "RCPT-VLV-209705",
+        "receiptGeneratedAt": "2026-12-12T06:57:45.110Z",
+        "notifications": {
+          "payment_received": {
+            "statusName": "Payment Received",
+            "completedAt": "2026-12-12T06:57:45.110Z",
+            "whatsappClickedAt": null,
+            "whatsappClickCount": 0,
+            "adminConfirmedSentAt": null,
+            "lastPhoneUsed": null
+          },
+          "order_packed": {
+            "statusName": "Order Packed",
+            "completedAt": null,
+            "whatsappClickedAt": null,
+            "whatsappClickCount": 0,
+            "adminConfirmedSentAt": null,
+            "lastPhoneUsed": null
+          },
+          "order_dispatched": {
+            "statusName": "Order Dispatched",
+            "completedAt": null,
+            "whatsappClickedAt": null,
+            "whatsappClickCount": 0,
+            "adminConfirmedSentAt": null,
+            "lastPhoneUsed": null
+          },
+          "order_delivered": {
+            "statusName": "Order Delivered",
+            "completedAt": null,
+            "whatsappClickedAt": null,
+            "whatsappClickCount": 0,
+            "adminConfirmedSentAt": null,
+            "lastPhoneUsed": null
+          }
+        }
       }
     },
     {
@@ -2003,6 +2061,22 @@
     }
   ],
   "orderStatusHistory": [
+    {
+      "id": "osh-75fe5234",
+      "orderId": "VLV-209705",
+      "previousStatus": "Packed",
+      "newStatus": "Confirmed",
+      "updatedAt": "2026-12-14T05:21:58.117Z",
+      "note": "Stage Reversed (Order Packed): Reverted manually by administrator"
+    },
+    {
+      "id": "osh-3afab40f",
+      "orderId": "VLV-209705",
+      "previousStatus": "New Order",
+      "newStatus": "Packed",
+      "updatedAt": "2026-12-14T05:21:53.612Z",
+      "note": "Stage 2 completed: Order Packed and quality-checked."
+    },
     {
       "id": "osh-bc301b6b",
       "orderId": "VLV-209705",

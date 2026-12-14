@@ -27,9 +27,12 @@ import {SEED_UPLOADS_DIR} from './runtimePaths';
 import {
   getAdminOrderDetail,
   getAdminOrdersList,
+  issueCanonicalOrderReceipt,
   processAdminOrderRefund,
+  recordOrderWhatsAppNotification,
   searchOrdersForReceipt,
   updateAdminOrderStatus,
+  updateOrderFulfillmentStage,
   verifyAdminOrderPayment,
 } from './orders';
 import {
@@ -293,6 +296,62 @@ export function createApiApp(): express.Express {
       res.status(400).json({
         ok: false,
         error: err instanceof Error ? err.message : 'Failed to verify payment.',
+      });
+    }
+  });
+
+  app.post('/api/admin/orders/:id/stages', (req, res) => {
+    try {
+      const detail = updateOrderFulfillmentStage(
+        String(req.params.id),
+        req.body ?? {},
+        req.query.demo === 'true'
+      );
+      res.json({ok: true, ...detail});
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Failed to update fulfillment stage.',
+      });
+    }
+  });
+
+  app.post('/api/admin/orders/:id/receipt', (req, res) => {
+    try {
+      const detail = issueCanonicalOrderReceipt(
+        String(req.params.id),
+        req.query.demo === 'true'
+      );
+      res.json({ok: true, ...detail});
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Unable to issue canonical payment receipt.',
+      });
+    }
+  });
+
+  app.post('/api/admin/orders/:id/notifications', (req, res) => {
+    try {
+      const detail = recordOrderWhatsAppNotification(
+        String(req.params.id),
+        req.body ?? {},
+        req.query.demo === 'true'
+      );
+      res.json({ok: true, ...detail});
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Failed to record WhatsApp notification activity.',
       });
     }
   });

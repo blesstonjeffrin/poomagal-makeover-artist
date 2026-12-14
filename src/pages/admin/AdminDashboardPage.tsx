@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
+import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {
   AlertTriangle,
   Bell,
@@ -27,9 +27,11 @@ import {
   PanelLeftOpen,
   PlusCircle,
   Search,
+  Settings,
   ShoppingBag,
   Trash2,
   TrendingUp,
+  Users,
   X,
 } from 'lucide-react';
 import type {
@@ -48,6 +50,33 @@ import {AdminOrdersSection} from '../../components/admin/AdminOrdersSection';
 import {AdminCombosSection} from '../../components/admin/AdminCombosSection';
 import {AdminSalesSection} from '../../components/admin/AdminSalesSection';
 import {AdminReceiptsReportsPanel} from '../../components/admin/AdminReceiptsReportsPanel';
+import {AdminCustomersSection} from '../../components/admin/AdminCustomersSection';
+import {
+  AdminSettingsSection,
+  type AdminSettingsTab,
+} from '../../components/admin/AdminSettingsSection';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {
+  signOutUser,
+  verifyCurrentSupabaseAdmin,
+} from '../../services/authService';
+import {
+  adminDeleteProduct,
+  adminUpdateProduct,
+  fetchProducts,
+} from '../../services/productService';
+import {
+  adminCreateCategory,
+  adminDeleteCategory,
+  adminUpdateCategory,
+  fetchCategories,
+} from '../../services/categoryService';
+import {adminListOrdersSupabase} from '../../services/orderService';
+import {adminGetAnalyticsSupabase} from '../../services/adminService';
+import {
+  adminAdjustProductStock,
+  adminFetchInventoryLogs,
+} from '../../services/inventoryService';
 import {
   InteractiveBarChart,
   PaymentMethodChart,
@@ -62,8 +91,10 @@ type AdminSection =
   | 'inventory'
   | 'combos'
   | 'orders'
+  | 'customers'
   | 'sales'
-  | 'reports';
+  | 'reports'
+  | 'settings';
 
 interface DashboardStats {
   totalProducts: number;
@@ -109,9 +140,14 @@ const NAV_GROUPS: {
     group: 'BUSINESS MANAGEMENT',
     items: [
       {id: 'orders', label: 'Orders', icon: ShoppingBag},
+      {id: 'customers', label: 'Customers', icon: Users},
       {id: 'sales', label: 'Sales & Revenue', icon: TrendingUp},
       {id: 'reports', label: 'Download Reports', icon: FileDown},
     ],
+  },
+  {
+    group: 'ACCOUNT',
+    items: [{id: 'settings', label: 'Settings', icon: Settings}],
   },
 ];
 
@@ -130,10 +166,29 @@ export const AdminDashboardPage: React.FC = () => {
     'Enterprise management console for VILVAH BRIDAL JEWELLERY | SALEM.'
   );
 
+  const {pathname} = useLocation();
   const navigate = useNavigate();
   const {refreshCatalog} = useStore();
 
-  const [section, setSection] = useState<AdminSection>('dashboard');
+  const deriveSettingsTabFromPath = (path: string): AdminSettingsTab => {
+    if (path === '/admin/settings/security') return 'security';
+    if (path === '/admin/settings/account') return 'account';
+    return 'profile';
+  };
+
+  const [section, setSection] = useState<AdminSection>(() =>
+    pathname.startsWith('/admin/settings') ? 'settings' : 'dashboard'
+  );
+  const [settingsTab, setSettingsTab] = useState<AdminSettingsTab>(() =>
+    deriveSettingsTabFromPath(pathname)
+  );
+
+  useEffect(() => {
+    if (pathname.startsWith('/admin/settings')) {
+      setSection('settings');
+      setSettingsTab(deriveSettingsTabFromPath(pathname));
+    }
+  }, [pathname]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -238,6 +293,10 @@ export const AdminDashboardPage: React.FC = () => {
     setBanner({type: 'error', text});
   }, []);
 
+  const handleUnauthorized = useCallback(() => {
+    navigate('/admin', {replace: true});
+  }, [navigate]);
+
   useEffect(() => {
     if (!banner) return;
     const t = window.setTimeout(() => setBanner(null), 4500);
@@ -262,6 +321,56 @@ export const AdminDashboardPage: React.FC = () => {
 
   const fetchDashboard = useCallback(async () => {
     try {
+      if (isSupabaseConfigured) {
+        const isAdmin = await verifyCurrentSupabaseAdmin();
+        if (!isAdmin) {
+          navigate('/admin', {replace: true});
+          return;
+        }
+        const [sbProducts, sbCats, sbOrdRes, invLogs] = await Promise.all([
+          fetchProducts(true),
+          fetchCategories(true),
+          adminListOrdersSupabase({page: 1, limit: 1}),
+          adminFetchInventoryLogs(10),
+        ]);
+
+        setAuthorized(true);
+        setProducts(sbProducts);
+        setCategories(sbCats);
+        setOrderOverview(sbOrdRes.overview);
+        setStats({
+          totalProducts: sbProducts.length,
+          activeProducts: sbProducts.filter((p) => p.status !== 'inactive').length,
+          inactiveProducts: sbProducts.filter((p) => p.status === 'inactive').length,
+          outOfStockProducts: sbProducts.filter((p) => !p.inStock).length,
+          discountedProducts: sbProducts.filter((p) => (p.discountPercent ?? 0) > 0)
+            .length,
+          totalCategories: sbCats.length,
+        });
+        const nextDrafts: typeof invDrafts = {};
+        for (const p of sbProducts) {
+          nextDrafts[p.id] = {
+            stockQuantity: String(p.stockQuantity ?? 0),
+            originalPrice: String(
+              p.originalPrice && p.originalPrice > 0 ? p.originalPrice : p.price
+            ),
+            discountPercent: String(p.discountPercent ?? 0),
+            status: p.status === 'inactive' ? 'inactive' : 'active',
+          };
+        }
+        setInvDrafts(nextDrafts);
+        setRecentUpdates(
+          invLogs.map((l) => ({
+            id: l.id,
+            action: 'stock',
+            title: l.change_type.replace('_', ' '),
+            details: `${l.previous_quantity} -> ${l.new_quantity} (${l.notes || 'Adjustment'})`,
+            timestamp: l.created_at,
+          }))
+        );
+        return;
+      }
+
       const [dashRes, ordRes, demoRes] = await Promise.all([
         fetch('/api/admin/dashboard', {cache: 'no-store'}),
         fetch('/api/admin/orders?page=1&limit=1', {cache: 'no-store'}),
@@ -336,6 +445,20 @@ export const AdminDashboardPage: React.FC = () => {
     if (dashPreset === 'custom' && !dashAppliedCustom) return;
     setDashChartLoading(true);
     try {
+      if (isSupabaseConfigured && !dashDemoMode) {
+        const sbAnalytics = await adminGetAnalyticsSupabase(
+          dashPreset,
+          dashPreset === 'custom' && dashAppliedCustom
+            ? dashAppliedCustom.startDate
+            : undefined,
+          dashPreset === 'custom' && dashAppliedCustom
+            ? dashAppliedCustom.endDate
+            : undefined
+        );
+        setDashAnalytics(sbAnalytics);
+        return;
+      }
+
       const params = new URLSearchParams();
       params.set('preset', dashPreset);
       if (dashPreset === 'custom' && dashAppliedCustom) {
@@ -376,7 +499,11 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/admin/logout', {method: 'POST'});
+      if (isSupabaseConfigured) {
+        await signOutUser();
+      } else {
+        await fetch('/api/admin/logout', {method: 'POST'});
+      }
     } finally {
       navigate('/admin', {replace: true});
     }
@@ -391,18 +518,22 @@ export const AdminDashboardPage: React.FC = () => {
   const handleToggleProductStatus = async (product: ProductItem) => {
     const nextStatus = product.status === 'inactive' ? 'active' : 'inactive';
     try {
-      const res = await fetch(`/api/admin/products/${product.id}`, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({status: nextStatus}),
-      });
-      if (res.status === 401) {
-        navigate('/admin', {replace: true});
-        return;
-      }
-      const data = (await res.json()) as {ok?: boolean; error?: string};
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Unable to update product status.');
+      if (isSupabaseConfigured) {
+        await adminUpdateProduct(product.id, {status: nextStatus});
+      } else {
+        const res = await fetch(`/api/admin/products/${product.id}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({status: nextStatus}),
+        });
+        if (res.status === 401) {
+          navigate('/admin', {replace: true});
+          return;
+        }
+        const data = (await res.json()) as {ok?: boolean; error?: string};
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Unable to update product status.');
+        }
       }
       await handleMutationSuccess(
         `"${product.name}" is now ${nextStatus === 'active' ? 'Active' : 'Inactive'}.`
@@ -416,22 +547,27 @@ export const AdminDashboardPage: React.FC = () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/products/${deleteTarget.id}`, {
-        method: 'DELETE',
-      });
-      if (res.status === 401) {
-        navigate('/admin', {replace: true});
-        return;
+      let name = deleteTarget.name;
+      if (isSupabaseConfigured) {
+        await adminDeleteProduct(deleteTarget.id);
+      } else {
+        const res = await fetch(`/api/admin/products/${deleteTarget.id}`, {
+          method: 'DELETE',
+        });
+        if (res.status === 401) {
+          navigate('/admin', {replace: true});
+          return;
+        }
+        const data = (await res.json()) as {
+          ok?: boolean;
+          deletedName?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Failed to delete product.');
+        }
+        name = data.deletedName ?? deleteTarget.name;
       }
-      const data = (await res.json()) as {
-        ok?: boolean;
-        deletedName?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Failed to delete product.');
-      }
-      const name = data.deletedName ?? deleteTarget.name;
       setDeleteTarget(null);
       await handleMutationSuccess(`Deleted "${name}".`);
     } catch (err) {
@@ -448,17 +584,24 @@ export const AdminDashboardPage: React.FC = () => {
       return;
     }
     try {
-      const res = await fetch('/api/admin/categories', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
+      if (isSupabaseConfigured) {
+        await adminCreateCategory({
           name: newCatName.trim(),
           description: newCatDesc.trim(),
-        }),
-      });
-      const data = (await res.json()) as {ok?: boolean; error?: string};
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Failed to create category.');
+        });
+      } else {
+        const res = await fetch('/api/admin/categories', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name: newCatName.trim(),
+            description: newCatDesc.trim(),
+          }),
+        });
+        const data = (await res.json()) as {ok?: boolean; error?: string};
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Failed to create category.');
+        }
       }
       setNewCatName('');
       setNewCatDesc('');
@@ -470,17 +613,24 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleSaveCategory = async (catId: string) => {
     try {
-      const res = await fetch(`/api/admin/categories/${catId}`, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
+      if (isSupabaseConfigured) {
+        await adminUpdateCategory(catId, {
           name: editCatName.trim(),
           description: editCatDesc.trim(),
-        }),
-      });
-      const data = (await res.json()) as {ok?: boolean; error?: string};
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Failed to update category.');
+        });
+      } else {
+        const res = await fetch(`/api/admin/categories/${catId}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name: editCatName.trim(),
+            description: editCatDesc.trim(),
+          }),
+        });
+        const data = (await res.json()) as {ok?: boolean; error?: string};
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Failed to update category.');
+        }
       }
       setEditingCatId(null);
       await handleMutationSuccess('Category updated.');
@@ -491,12 +641,16 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleDeleteCategory = async (cat: CategoryRecord) => {
     try {
-      const res = await fetch(`/api/admin/categories/${cat.id}`, {
-        method: 'DELETE',
-      });
-      const data = (await res.json()) as {ok?: boolean; error?: string};
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Failed to delete category.');
+      if (isSupabaseConfigured) {
+        await adminDeleteCategory(cat.id);
+      } else {
+        const res = await fetch(`/api/admin/categories/${cat.id}`, {
+          method: 'DELETE',
+        });
+        const data = (await res.json()) as {ok?: boolean; error?: string};
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Failed to delete category.');
+        }
       }
       await handleMutationSuccess(`Deleted category "${cat.name}".`);
     } catch (err) {
@@ -516,23 +670,36 @@ export const AdminDashboardPage: React.FC = () => {
 
     setSavingRowId(product.id);
     try {
-      const res = await fetch(`/api/admin/products/${product.id}`, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          stockQuantity: Number(draft.stockQuantity),
+      if (isSupabaseConfigured) {
+        await adminAdjustProductStock(
+          product.id,
+          Number(draft.stockQuantity),
+          `Admin inline update for ${product.name}`
+        );
+        await adminUpdateProduct(product.id, {
           originalPrice: Number(draft.originalPrice),
           discountPercent: Number(discountToUse),
           status: draft.status,
-        }),
-      });
-      if (res.status === 401) {
-        navigate('/admin', {replace: true});
-        return;
-      }
-      const data = (await res.json()) as {ok?: boolean; error?: string};
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Unable to update pricing/stock.');
+        });
+      } else {
+        const res = await fetch(`/api/admin/products/${product.id}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            stockQuantity: Number(draft.stockQuantity),
+            originalPrice: Number(draft.originalPrice),
+            discountPercent: Number(discountToUse),
+            status: draft.status,
+          }),
+        });
+        if (res.status === 401) {
+          navigate('/admin', {replace: true});
+          return;
+        }
+        const data = (await res.json()) as {ok?: boolean; error?: string};
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Unable to update pricing/stock.');
+        }
       }
       await handleMutationSuccess(
         overrideDiscount === '0'
@@ -729,6 +896,13 @@ export const AdminDashboardPage: React.FC = () => {
                     onClick={() => {
                       setSection(item.id);
                       setMobileMenuOpen(false);
+                      if (item.id === 'settings') {
+                        if (!pathname.startsWith('/admin/settings')) {
+                          navigate('/admin/settings/profile');
+                        }
+                      } else if (pathname.startsWith('/admin/settings')) {
+                        navigate('/admin/dashboard');
+                      }
                     }}
                     className={`group relative w-full flex items-center ${
                       collapsed ? 'justify-center px-2' : 'gap-3 px-3'
@@ -970,9 +1144,22 @@ export const AdminDashboardPage: React.FC = () => {
                       <p className="text-[10px] text-[#77766F]">Salem · Admin Session</p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setSection('settings');
+                      setSettingsTab('security');
+                      navigate('/admin/settings/security');
+                    }}
+                    className="mt-1 w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#25251F] hover:bg-[#FAF8F2]"
+                  >
+                    <span>Settings &amp; Security</span>
+                    <Settings className="w-3.5 h-3.5 text-[#064E3B]" />
+                  </button>
                   <Link
                     to="/"
-                    className="mt-1 w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#25251F] hover:bg-[#FAF8F2]"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#25251F] hover:bg-[#FAF8F2]"
                   >
                     <span>View Live Store</span>
                     <ExternalLink className="w-3.5 h-3.5 text-[#064E3B]" />
@@ -2110,6 +2297,11 @@ export const AdminDashboardPage: React.FC = () => {
             />
           )}
 
+          {/* 6b. CUSTOMERS DIRECTORY */}
+          {section === 'customers' && (
+            <AdminCustomersSection onError={showError} />
+          )}
+
           {/* 7. SALES & REVENUE ANALYTICS */}
           {section === 'sales' && (
             <AdminSalesSection
@@ -2128,7 +2320,21 @@ export const AdminDashboardPage: React.FC = () => {
             <AdminReceiptsReportsPanel
               initialDemoMode={reportsDemoInitial}
               onError={showError}
-              onUnauthorized={() => navigate('/admin', {replace: true})}
+              onUnauthorized={handleUnauthorized}
+            />
+          )}
+
+          {/* 9. ADMIN ACCOUNT & SECURITY SETTINGS */}
+          {section === 'settings' && (
+            <AdminSettingsSection
+              activeTab={settingsTab}
+              onTabChange={(nextTab) => {
+                setSettingsTab(nextTab);
+                navigate(`/admin/settings/${nextTab}`);
+              }}
+              onSuccess={showSuccess}
+              onError={showError}
+              onUnauthorized={handleUnauthorized}
             />
           )}
         </main>

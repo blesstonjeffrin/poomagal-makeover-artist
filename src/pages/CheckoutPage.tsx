@@ -1,10 +1,38 @@
 import React, {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CheckCircle2, CreditCard, ShieldCheck, Smartphone, Sparkles, Truck} from 'lucide-react';
+import {CheckCircle2, CreditCard, ShieldCheck, Smartphone, Truck} from 'lucide-react';
 import {useStore} from '../context/StoreContext';
+import {useAuth} from '../hooks/useAuth';
 import {formatINR, usePageMeta} from '../hooks/usePageMeta';
 import type {CartItem} from '../types';
+import type {DbAddress} from '../types/database.types';
 import {BrandLogo} from '../components/BrandLogo';
+import {isSupabaseConfigured} from '../lib/supabase';
+import {listUserAddresses} from '../services/addressService';
+import {createVerifiedOrderInSupabase} from '../services/orderService';
+import {
+  createRazorpayGatewayOrder,
+  verifyRazorpayGatewayPayment,
+} from '../services/paymentService';
+
+function loadRazorpayCheckoutScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') {
+      resolve(false);
+      return;
+    }
+    if ((window as unknown as {Razorpay?: unknown}).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 type PaymentConcept = 'upi' | 'card' | 'cod';
 type DeliveryOption = 'courier' | 'pickup';
@@ -27,6 +55,9 @@ export const CheckoutPage: React.FC = () => {
     refreshCatalog,
   } = useStore();
 
+  const {user, profile} = useAuth();
+  const [savedAddresses, setSavedAddresses] = useState<DbAddress[]>([]);
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -46,23 +77,42 @@ export const CheckoutPage: React.FC = () => {
     snapshotSavings: number;
     snapshotItems: CartItem[];
     hasComboItems: boolean;
+    paymentStatusLabel?: string;
+    noticeText?: string;
   } | null>(null);
 
   useEffect(() => {
     void validateCartWithServer();
   }, [validateCartWithServer]);
 
-  const handleFillDemoCustomer = () => {
-    setName('Ananya Ramesh (Sample)');
-    setPhone('9629958833');
-    setEmail('sample.client@example.com');
-    setAddress('Salem, Tamil Nadu');
-    setCity('Salem');
-    setStateName('Tamil Nadu');
-    setPincode('636001');
-    setInstructions('Call prior to delivery.');
-    setError(null);
-  };
+  useEffect(() => {
+    if (profile) {
+      setName((prev) => prev || profile.full_name || '');
+      setPhone((prev) => prev || profile.phone || '');
+      setEmail((prev) => prev || profile.email || '');
+      if (profile.city) setCity((prev) => prev || profile.city || 'Salem');
+      if (profile.state) setStateName((prev) => prev || profile.state || 'Tamil Nadu');
+      if (profile.pincode) setPincode((prev) => prev || profile.pincode || '636001');
+    }
+  }, [profile]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !user?.id) return;
+    void listUserAddresses(user.id)
+      .then((list) => {
+        setSavedAddresses(list);
+        const def = list.find((a) => a.is_default) ?? list[0];
+        if (def) {
+          setName((prev) => prev || def.full_name);
+          setPhone((prev) => prev || def.phone);
+          setAddress((prev) => prev || def.address_line);
+          setCity(def.city);
+          setStateName(def.state);
+          setPincode(def.pincode);
+        }
+      })
+      .catch(() => undefined);
+  }, [user?.id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +120,16 @@ export const CheckoutPage: React.FC = () => {
       setError('Please complete all required customer and delivery fields.');
       return;
     }
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!/^\d{6}$/.test(pincode.trim())) {
+      setError('Please enter a valid 6-digit Indian PIN code.');
+      return;
+    }
+
     setError(null);
     setSubmitting(true);
     try {
@@ -79,6 +139,184 @@ export const CheckoutPage: React.FC = () => {
         (sum, c) => sum + c.price * c.quantity,
         0
       );
+
+      const snapshotItems = [...cart];
+      const snapshotSavings = comboSavingsTotal + discountAmount;
+      const totalPieces = cart.reduce((sum, item) => {
+        if (item.itemType === 'combo' && item.comboItems) {
+          const perComboCount = item.comboItems.reduce(
+            (s, sub) => s + sub.quantity,
+            0
+          );
+          return sum + perComboCount * item.quantity;
+        }
+        return sum + item.quantity;
+      }, 0);
+
+      // Authoritative Supabase RPC order creation + Razorpay Edge Function readiness
+      if (isSupabaseConfigured) {
+        const created = await createVerifiedOrderInSupabase({
+          items: cart.map((c) =>
+            c.itemType === 'combo'
+              ? {
+                  itemType: 'combo',
+                  comboId: c.comboId ?? c.productId,
+                  quantity: c.quantity,
+                }
+              : {
+                  itemType: 'product',
+                  productId: c.productId,
+                  variantId: c.variantId,
+                  quantity: c.quantity,
+                }
+          ),
+          shippingAddress: {
+            address: address.trim(),
+            city: city.trim(),
+            state: stateName.trim(),
+            pincode: pincode.trim(),
+          },
+          customerName: name.trim(),
+          customerPhone: phone.trim(),
+          customerEmail: email.trim(),
+          deliveryMethod: deliveryOption,
+          paymentMethod,
+          couponCode,
+          customerNotes: instructions.trim(),
+        });
+
+        let finalPayStatus = created.payment_status;
+        let finalNotice =
+          paymentMethod === 'cod'
+            ? 'Your Cash / Showroom Counter order has been placed and reserved in Supabase Postgres. Payment will be collected and verified upon delivery.'
+            : 'Order reserved in Supabase Postgres (Payment Status: Pending).';
+
+        if (paymentMethod !== 'cod') {
+          try {
+            const rzp = await createRazorpayGatewayOrder(created.order_id);
+            if (rzp.ok && rzp.keyId && rzp.razorpayOrderId) {
+              const loaded = await loadRazorpayCheckoutScript();
+              const RazorpayCtor = (
+                window as unknown as {
+                  Razorpay?: new (opts: Record<string, unknown>) => {
+                    open: () => void;
+                    on?: (
+                      event: string,
+                      cb: (resp: {error?: {description?: string}}) => void
+                    ) => void;
+                  };
+                }
+              ).Razorpay;
+
+              if (loaded && RazorpayCtor) {
+                const verifiedResult = await new Promise<{
+                  verified: boolean;
+                  msg: string;
+                }>((resolve) => {
+                  let settled = false;
+                  const instance = new RazorpayCtor({
+                    key: rzp.keyId,
+                    amount: rzp.amount,
+                    currency: rzp.currency ?? 'INR',
+                    name: 'VILVAH BRIDAL JEWELLERY',
+                    description: `Order #${created.order_number}`,
+                    order_id: rzp.razorpayOrderId,
+                    prefill: {
+                      name: name.trim(),
+                      email: email.trim(),
+                      contact: phone.trim(),
+                    },
+                    theme: {color: '#064E3B'},
+                    handler: async (resp: {
+                      razorpay_order_id: string;
+                      razorpay_payment_id: string;
+                      razorpay_signature: string;
+                    }) => {
+                      if (settled) return;
+                      settled = true;
+                      try {
+                        const vRes = await verifyRazorpayGatewayPayment({
+                          orderId: created.order_id,
+                          razorpayOrderId: resp.razorpay_order_id,
+                          razorpayPaymentId: resp.razorpay_payment_id,
+                          razorpaySignature: resp.razorpay_signature,
+                        });
+                        resolve({
+                          verified: Boolean(vRes.ok),
+                          msg: vRes.ok
+                            ? `Payment verified via Razorpay! Official receipt ${
+                                vRes.receiptNumber ?? ''
+                              } issued.`
+                            : vRes.error ?? 'Payment signature verification failed.',
+                        });
+                      } catch (err) {
+                        resolve({
+                          verified: false,
+                          msg:
+                            err instanceof Error
+                              ? err.message
+                              : 'Verification failed.',
+                        });
+                      }
+                    },
+                    modal: {
+                      ondismiss: () => {
+                        if (settled) return;
+                        settled = true;
+                        resolve({
+                          verified: false,
+                          msg: `Payment window closed before completion. Order #${created.order_number} remains saved as Pending Payment.`,
+                        });
+                      },
+                    },
+                  });
+                  if (typeof instance.on === 'function') {
+                    instance.on('payment.failed', (failResp) => {
+                      if (settled) return;
+                      settled = true;
+                      resolve({
+                        verified: false,
+                        msg: `Payment failed (${
+                          failResp?.error?.description ?? 'declined by bank/UPI'
+                        }). Order #${created.order_number} remains saved as Pending Payment.`,
+                      });
+                    });
+                  }
+                  instance.open();
+                });
+
+                if (verifiedResult.verified) {
+                  finalPayStatus = 'Paid';
+                }
+                finalNotice = verifiedResult.msg;
+              }
+            } else if (rzp.needsCredentials) {
+              finalNotice = `Order #${created.order_number} is saved in Supabase Postgres as Pending Payment. Live Razorpay checkout awaits RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET configuration in Edge Function secrets.`;
+            }
+          } catch (gwErr) {
+            finalNotice = `Order #${created.order_number} is saved as Pending Payment. Online payment setup status: ${
+              gwErr instanceof Error
+                ? gwErr.message
+                : 'Razorpay credentials pending configuration.'
+            }`;
+          }
+        }
+
+        clearCart();
+        await refreshCatalog();
+        setDemoSubmitted({
+          orderRef: created.order_number,
+          snapshotTotal: Number(created.total_amount),
+          snapshotCount: totalPieces,
+          snapshotSavings,
+          snapshotItems,
+          hasComboItems: comboLines.length > 0,
+          paymentStatusLabel: finalPayStatus,
+          noticeText: finalNotice,
+        });
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        return;
+      }
 
       let confirmedProductTotal = 0;
       let orderRef = `VLV-CMB-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -129,19 +367,6 @@ export const CheckoutPage: React.FC = () => {
       }
 
       const finalTotal = confirmedProductTotal + comboSubtotal;
-      const totalPieces = cart.reduce((sum, item) => {
-        if (item.itemType === 'combo' && item.comboItems) {
-          const perComboCount = item.comboItems.reduce(
-            (s, sub) => s + sub.quantity,
-            0
-          );
-          return sum + perComboCount * item.quantity;
-        }
-        return sum + item.quantity;
-      }, 0);
-
-      const snapshotItems = [...cart];
-      const snapshotSavings = comboSavingsTotal + discountAmount;
 
       clearCart();
       await refreshCatalog();
@@ -178,8 +403,14 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <div className="p-4 bg-[#FAF8F2] border border-[#D4AF72]/45 text-xs text-[#242424] leading-relaxed">
-            <strong>Frontend Order Preview Notice:</strong>{' '}
-            {demoSubmitted.hasComboItems
+            <strong>
+              {demoSubmitted.paymentStatusLabel
+                ? `Order Status (${demoSubmitted.paymentStatusLabel}): `
+                : 'Frontend Order Preview Notice: '}
+            </strong>
+            {demoSubmitted.noticeText
+              ? demoSubmitted.noticeText
+              : demoSubmitted.hasComboItems
               ? 'Combo offer items are evaluated cleanly on the frontend while Supabase integration is pending; orders, inventory, and payments are not permanently stored for sample combos.'
               : 'No real transaction or payment was processed. Live payment gateway integration (such as Razorpay or UPI) can be connected in a production environment.'}
           </div>
@@ -318,15 +549,42 @@ export const CheckoutPage: React.FC = () => {
                   <h2 className="font-serif text-2xl text-[#242424]">
                     1. Customer &amp; Delivery Details
                   </h2>
-                  <button
-                    type="button"
-                    onClick={handleFillDemoCustomer}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F2] border border-[#D4AF72]/55 text-[11px] font-medium text-[#064E3B] hover:border-[#064E3B] transition-colors"
-                  >
-                    <Sparkles className="w-3 h-3 text-[#D4AF72]" />
-                    Fill Sample Client Data
-                  </button>
+                  {!user && (
+                    <Link
+                      to="/login?redirect=/checkout"
+                      className="text-xs font-medium text-[#064E3B] underline underline-offset-4 hover:text-[#0B6B50]"
+                    >
+                      Have an account? Sign in for saved addresses
+                    </Link>
+                  )}
                 </div>
+
+                {savedAddresses.length > 0 && (
+                  <div className="space-y-2 p-3.5 bg-[#FAF8F2] border border-[#D4AF72]/45">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#064E3B]">
+                      Saved Delivery Addresses
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {savedAddresses.map((addr) => (
+                        <button
+                          key={addr.id}
+                          type="button"
+                          onClick={() => {
+                            setName(addr.full_name);
+                            setPhone(addr.phone);
+                            setAddress(addr.address_line);
+                            setCity(addr.city);
+                            setStateName(addr.state);
+                            setPincode(addr.pincode);
+                          }}
+                          className="px-3 py-1.5 bg-[#FFFFFF] border border-[#C6A15B]/60 text-[11px] text-[#242424] hover:border-[#064E3B] text-left"
+                        >
+                          <strong>{addr.full_name}</strong> · {addr.city} ({addr.pincode})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="chk-name" className="block text-xs text-[#242424]/75">

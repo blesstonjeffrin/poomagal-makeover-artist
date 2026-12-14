@@ -14,10 +14,15 @@ export const SearchOverlay: React.FC = () => {
   useEffect(() => {
     if (isSearchOpen) {
       window.setTimeout(() => inputRef.current?.focus(), 60);
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setSearchOpen(false);
+      };
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
     } else {
       setQuery('');
     }
-  }, [isSearchOpen]);
+  }, [isSearchOpen, setSearchOpen]);
 
   const {matchedProducts, matchedCategories} = useMemo(() => {
     const q = query.trim().toLowerCase();

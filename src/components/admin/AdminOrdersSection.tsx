@@ -34,6 +34,16 @@ import {
   downloadOrderInvoicePdf,
   printOrderInvoice,
 } from '../../utils/exportReports';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {
+  adminGetOrderDetailSupabase,
+  adminListOrdersSupabase,
+  adminProcessRefundSupabase,
+  adminUpdateOrderStatusSupabase,
+  adminVerifyPaymentSupabase,
+} from '../../services/orderService';
+import {normalizePhoneForWhatsApp} from '../../utils/whatsapp';
+import {OrderFulfillmentPanel} from './OrderFulfillmentPanel';
 
 const ALL_ORDER_STATUSES: OrderStatus[] = [
   'New Order',
@@ -181,6 +191,9 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     onConfirm: () => Promise<void>;
   } | null>(null);
 
+  // Order listing layout mode: smart 4-stage cards vs compact table
+  const [viewMode, setViewMode] = useState<'fulfillment' | 'table'>('fulfillment');
+
   // Sample Demo Orders state (strictly isolated from live store.json orders)
   const [demoMode, setDemoMode] = useState(false);
   const [demoCount, setDemoCount] = useState(0);
@@ -188,6 +201,11 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
   const [initializedSource, setInitializedSource] = useState(false);
 
   const checkDemoAndInitialSource = useCallback(async () => {
+    if (isSupabaseConfigured) {
+      setDemoMode(false);
+      setInitializedSource(true);
+      return;
+    }
     try {
       const [demoRes, liveRes] = await Promise.all([
         fetch('/api/admin/demo-sales/status', {cache: 'no-store'}),
@@ -224,6 +242,25 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     async (targetPage = page) => {
       setLoading(true);
       try {
+        if (isSupabaseConfigured && !demoMode) {
+          const sbRes = await adminListOrdersSupabase({
+            search: search.trim() || undefined,
+            orderStatus,
+            paymentStatus,
+            paymentMethod,
+            startDate: startDate || undefined,
+            endDate: endDate || undefined,
+            page: targetPage,
+            limit: 10,
+          });
+          setOverview(sbRes.overview);
+          setOrders(sbRes.orders);
+          setPage(sbRes.pagination.page);
+          setTotalPages(sbRes.pagination.totalPages);
+          setTotalFiltered(sbRes.pagination.totalFiltered);
+          return;
+        }
+
         const params = new URLSearchParams();
         if (search.trim()) params.set('search', search.trim());
         if (orderStatus !== 'all') params.set('orderStatus', orderStatus);
@@ -358,6 +395,19 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     setTxnRefInput('');
     setStatusNote('');
     try {
+      if (isSupabaseConfigured && !demoMode) {
+        const sbDetail = await adminGetOrderDetailSupabase(orderId);
+        setSelectedDetail(sbDetail);
+        setNextStatus(sbDetail.order.orderStatus);
+        const refundable = Math.max(
+          0,
+          sbDetail.order.payment.amountPaid - sbDetail.order.payment.refundAmount
+        );
+        setRefundAmountInput(String(refundable));
+        setRefundReasonInput('');
+        return;
+      }
+
       const res = await fetch(
         `/api/admin/orders/${orderId}${demoMode ? '?demo=true' : ''}`,
         {
@@ -399,6 +449,24 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     }
   };
 
+  const handleOrderFulfillmentUpdated = (detail: {
+    order: OrderRecord;
+    statusHistory: OrderStatusHistoryRecord[];
+    transactions: PaymentTransactionRecord[];
+    refunds: RefundRecord[];
+  }) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === detail.order.id ? detail.order : o))
+    );
+    setSelectedDetail((prev) =>
+      prev && prev.order.id === detail.order.id ? detail : prev
+    );
+    if (selectedDetail && selectedDetail.order.id === detail.order.id) {
+      setNextStatus(detail.order.orderStatus);
+    }
+    void fetchOrders(page);
+  };
+
   const resetFilters = () => {
     setSearch('');
     setOrderStatus('all');
@@ -413,6 +481,19 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     if (!selectedDetail) return;
     setUpdatingStatus(true);
     try {
+      if (isSupabaseConfigured && !demoMode) {
+        const sbDetail = await adminUpdateOrderStatusSupabase(
+          selectedDetail.order.id,
+          nextStatus,
+          statusNote.trim()
+        );
+        setSelectedDetail(sbDetail);
+        setStatusNote('');
+        await fetchOrders(page);
+        onSuccess(`Order ${sbDetail.order.id} updated to "${sbDetail.order.orderStatus}".`);
+        return;
+      }
+
       const res = await fetch(
         `/api/admin/orders/${selectedDetail.order.id}/status${demoMode ? '?demo=true' : ''}`,
         {
@@ -460,6 +541,18 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     if (!selectedDetail) return;
     setVerifyingPayment(true);
     try {
+      if (isSupabaseConfigured && !demoMode) {
+        const sbDetail = await adminVerifyPaymentSupabase(
+          selectedDetail.order.id,
+          txnRefInput.trim()
+        );
+        setSelectedDetail(sbDetail);
+        setTxnRefInput('');
+        await fetchOrders(page);
+        onSuccess(`Payment verified for order ${sbDetail.order.id}.`);
+        return;
+      }
+
       const res = await fetch(
         `/api/admin/orders/${selectedDetail.order.id}/verify-payment${demoMode ? '?demo=true' : ''}`,
         {
@@ -504,6 +597,21 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
     if (!selectedDetail) return;
     setProcessingRefund(true);
     try {
+      if (isSupabaseConfigured && !demoMode) {
+        const sbDetail = await adminProcessRefundSupabase(
+          selectedDetail.order.id,
+          Number(refundAmountInput),
+          refundReasonInput.trim() || 'Admin processed refund',
+          refundNextStatus
+        );
+        setSelectedDetail(sbDetail);
+        setNextStatus(sbDetail.order.orderStatus);
+        setShowRefundBox(false);
+        await fetchOrders(page);
+        onSuccess(`Refund processed cleanly for ${sbDetail.order.id}.`);
+        return;
+      }
+
       const res = await fetch(
         `/api/admin/orders/${selectedDetail.order.id}/refund${demoMode ? '?demo=true' : ''}`,
         {
@@ -775,7 +883,31 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <div className="inline-flex rounded-lg border border-[#E6E1D6] bg-[#FAF8F2] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode('fulfillment')}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  viewMode === 'fulfillment'
+                    ? 'bg-[#064E3B] text-[#FFFFFF]'
+                    : 'text-[#77766F] hover:text-[#25251F]'
+                }`}
+              >
+                Fulfillment &amp; WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  viewMode === 'table'
+                    ? 'bg-[#064E3B] text-[#FFFFFF]'
+                    : 'text-[#77766F] hover:text-[#25251F]'
+                }`}
+              >
+                Compact Table
+              </button>
+            </div>
             <button
               type="button"
               onClick={resetFilters}
@@ -796,8 +928,141 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
         </div>
       </div>
 
-      {/* Consistent Enterprise Orders Table */}
-      <div className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl shadow-[0_1px_3px_rgba(2,44,34,0.04)] overflow-hidden">
+      {viewMode === 'fulfillment' ? (
+        <div className="space-y-4">
+          {loading ? (
+            <div className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl p-12 text-center text-xs text-[#77766F]">
+              Loading customer orders...
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl p-14 text-center space-y-1.5">
+              <p className="text-base font-semibold text-[#25251F]">
+                No customer orders found
+              </p>
+              <p className="text-xs text-[#77766F]">
+                Orders placed via storefront checkout appear here in real time.
+              </p>
+            </div>
+          ) : (
+            orders.map((order) => {
+              const phoneNorm = normalizePhoneForWhatsApp(order.customer.phone);
+              const itemSummary = order.items
+                .map((i) => `${i.productName} ×${i.quantity}`)
+                .join(', ');
+
+              return (
+                <div
+                  key={order.id}
+                  className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl shadow-[0_1px_3px_rgba(2,44,34,0.04)] overflow-hidden"
+                >
+                  {/* Order Smart Card Header */}
+                  <div className="bg-[#FAF8F2] border-b border-[#E6E1D6] px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold tracking-wide text-[#064E3B] tabular-nums">
+                          ORDER #{order.id}
+                        </span>
+                        <span
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${paymentBadgeClass(
+                            order.payment.status
+                          )}`}
+                        >
+                          {order.payment.status}
+                        </span>
+                        <span
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusBadgeClass(
+                            order.orderStatus
+                          )}`}
+                        >
+                          {order.orderStatus}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#25251F]">
+                        <span>
+                          <span className="text-[#77766F]">Customer:</span>{' '}
+                          <strong>{order.customer.fullName}</strong>
+                        </span>
+                        <span className="tabular-nums">
+                          <span className="text-[#77766F]">Phone:</span>{' '}
+                          {phoneNorm.valid
+                            ? phoneNorm.displayPhone
+                            : order.customer.phone || 'Missing'}
+                        </span>
+                        <span className="tabular-nums font-semibold text-[#064E3B]">
+                          <span className="text-[#77766F] font-normal">Amount:</span>{' '}
+                          {formatINR(order.summary.finalOrderAmount)}
+                        </span>
+                        <span className="text-[11px] text-[#77766F]">
+                          {formatISTDateTime(order.createdAt)} · {order.payment.methodLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-[11px] text-[#77766F] truncate">
+                        Products: <span className="text-[#25251F]">{itemSummary}</span>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenDetail(order.id)}
+                        className="px-3.5 py-2 rounded-lg border border-[#C6A15B]/75 bg-[#FFFFFF] text-[#064E3B] hover:bg-[#064E3B] hover:text-[#FFFFFF] hover:border-[#064E3B] transition-colors inline-flex items-center gap-1.5 text-xs font-medium"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive 4-Stage Fulfillment, Receipt & WhatsApp Controls */}
+                  <div className="p-4 sm:p-5">
+                    <OrderFulfillmentPanel
+                      order={order}
+                      demoMode={demoMode}
+                      compact
+                      onOrderUpdated={handleOrderFulfillmentUpdated}
+                      onSuccess={onSuccess}
+                      onError={onError}
+                      onUnauthorized={onUnauthorized}
+                      onRequestConfirm={setConfirmAction}
+                    />
+                  </div>
+                </div>
+              );
+            })
+          )}
+
+          {/* Shared Pagination Footer */}
+          <div className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#77766F]">
+            <span className="tabular-nums">
+              Showing page <strong className="text-[#25251F]">{page}</strong> of{' '}
+              <strong className="text-[#25251F]">{totalPages}</strong> ({totalFiltered}{' '}
+              orders)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => void fetchOrders(page - 1)}
+                className="px-3 py-1.5 rounded-lg border border-[#E6E1D6] bg-[#FFFFFF] text-[#25251F] hover:bg-[#FAF8F2] disabled:opacity-45 inline-flex items-center gap-1 transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" /> Prev
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => void fetchOrders(page + 1)}
+                className="px-3 py-1.5 rounded-lg border border-[#E6E1D6] bg-[#FFFFFF] text-[#25251F] hover:bg-[#FAF8F2] disabled:opacity-45 inline-flex items-center gap-1 transition-colors"
+              >
+                Next <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Consistent Enterprise Orders Table */
+        <div className="bg-[#FFFFFF] border border-[#E6E1D6] rounded-xl shadow-[0_1px_3px_rgba(2,44,34,0.04)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -927,6 +1192,7 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Loading Indicator for Detail */}
       {loadingDetail && (
@@ -1030,6 +1296,27 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
                   </p>
                 )}
               </div>
+            </div>
+
+            {/* Interactive 4-Stage Fulfillment, Receipt PDF & WhatsApp Notifications */}
+            <div className="bg-[#FFFFFF] rounded-xl border border-[#E6E1D6] p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EDE3] pb-2.5">
+                <h3 className="text-sm font-semibold text-[#064E3B]">
+                  Order Progress, WhatsApp Notifications &amp; Payment Receipt
+                </h3>
+                <span className="text-[11px] text-[#77766F]">
+                  Payment Received → Order Packed → Order Dispatched → Order Delivered
+                </span>
+              </div>
+              <OrderFulfillmentPanel
+                order={selectedDetail.order}
+                demoMode={demoMode}
+                onOrderUpdated={handleOrderFulfillmentUpdated}
+                onSuccess={onSuccess}
+                onError={onError}
+                onUnauthorized={onUnauthorized}
+                onRequestConfirm={setConfirmAction}
+              />
             </div>
 
             {/* Product Snapshot Table */}
@@ -1412,7 +1699,11 @@ export const AdminOrdersSection: React.FC<AdminOrdersSectionProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => void confirmAction.onConfirm()}
+                onClick={async () => {
+                  const actionFn = confirmAction.onConfirm;
+                  setConfirmAction(null);
+                  await actionFn();
+                }}
                 className={`px-5 py-2 rounded-lg text-xs font-semibold text-[#FFFFFF] ${
                   confirmAction.danger
                     ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'

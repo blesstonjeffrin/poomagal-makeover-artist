@@ -41,6 +41,8 @@ import {
   ProductPerformanceChart,
 } from './AdminCharts';
 import {AdminReceiptsReportsPanel} from './AdminReceiptsReportsPanel';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {adminGetAnalyticsSupabase} from '../../services/adminService';
 
 const DATE_PRESETS: {id: AnalyticsDatePreset; label: string}[] = [
   {id: 'today', label: 'Today'},
@@ -116,6 +118,10 @@ export const AdminSalesSection: React.FC<AdminSalesSectionProps> = ({
   >('date-desc');
 
   const fetchDemoStatus = useCallback(async () => {
+    if (isSupabaseConfigured) {
+      setDemoMode(false);
+      return;
+    }
     try {
       const res = await fetch('/api/admin/demo-sales/status', {
         cache: 'no-store',
@@ -153,6 +159,16 @@ export const AdminSalesSection: React.FC<AdminSalesSectionProps> = ({
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     try {
+      if (isSupabaseConfigured && !demoMode) {
+        const sbAnalytics = await adminGetAnalyticsSupabase(
+          preset,
+          preset === 'custom' && appliedCustom ? appliedCustom.startDate : undefined,
+          preset === 'custom' && appliedCustom ? appliedCustom.endDate : undefined
+        );
+        setReport(sbAnalytics);
+        return;
+      }
+
       const params = new URLSearchParams();
       params.set('preset', preset);
       if (preset === 'custom' && appliedCustom) {

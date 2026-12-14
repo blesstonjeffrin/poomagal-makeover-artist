@@ -23,6 +23,27 @@ import {
   saveComboOffersToStorage,
 } from '../data/comboData';
 import {calculateComboPricing} from '../utils/comboPricing';
+import {isSupabaseConfigured} from '../lib/supabase';
+import {useAuth} from '../hooks/useAuth';
+import {fetchProducts} from '../services/productService';
+import {fetchCategories} from '../services/categoryService';
+import {
+  adminDeleteCombo,
+  adminSaveCombo,
+  adminToggleComboStatus,
+  fetchCombos,
+} from '../services/comboService';
+import {
+  clearUserCartInDb,
+  mergeGuestCartWithDb,
+  removeCartLineInDb,
+  upsertCartLineInDb,
+} from '../services/cartService';
+import {
+  addWishlistItemInDb,
+  mergeGuestWishlistWithDb,
+  removeWishlistItemInDb,
+} from '../services/wishlistService';
 
 const INITIAL_CATEGORIES: CategoryRecord[] = INITIAL_TABS.filter(
   (t) => t !== 'All Ornaments' && t !== 'Latest Arrivals'
@@ -38,9 +59,10 @@ interface StoreContextValue {
   categoryTabs: ShopCategoryTab[];
   combos: ComboOffer[];
   activeCombos: ComboOffer[];
-  saveComboOffer: (combo: ComboOffer) => void;
-  toggleComboStatus: (comboId: string) => void;
-  deleteComboOffer: (comboId: string) => void;
+  saveComboOffer: (combo: ComboOffer) => Promise<ComboOffer>;
+  toggleComboStatus: (comboId: string) => Promise<void>;
+  deleteComboOffer: (comboId: string) => Promise<void>;
+  refreshCombos: (includeInactive?: boolean) => Promise<void>;
   refreshCatalog: () => Promise<void>;
   validateCartWithServer: () => Promise<boolean>;
   cart: CartItem[];
@@ -76,27 +98,37 @@ interface StoreContextValue {
   applyCoupon: (code: string) => {ok: boolean; message: string};
   removeCoupon: () => void;
   toggleWishlist: (productId: string, productName?: string) => void;
+  moveWishlistToCart: (product: ProductItem) => Promise<void>;
   isWishlisted: (productId: string) => boolean;
   showToast: (message: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'poomagal_demo_cart_v1';
-const WISHLIST_STORAGE_KEY = 'poomagal_demo_wishlist_v1';
+const CART_STORAGE_KEY = 'vilvah_cart_v1';
+const WISHLIST_STORAGE_KEY = 'vilvah_wishlist_v1';
 
 export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children}) => {
+  const {user} = useAuth();
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
   const [categories, setCategories] = useState<CategoryRecord[]>(INITIAL_CATEGORIES);
   const [categoryTabs, setCategoryTabs] = useState<ShopCategoryTab[]>(INITIAL_TABS);
   const [combos, setCombos] = useState<ComboOffer[]>(() =>
-    loadComboOffersFromStorage()
+    isSupabaseConfigured ? [] : loadComboOffersFromStorage()
   );
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      const saved = sessionStorage.getItem(CART_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as CartItem[]) : [];
+      const saved =
+        localStorage.getItem(CART_STORAGE_KEY) ??
+        sessionStorage.getItem('poomagal_demo_cart_v1');
+      const parsed = saved ? (JSON.parse(saved) as CartItem[]) : [];
+      if (isSupabaseConfigured) {
+        const uuidRx =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        return parsed.filter((item) => uuidRx.test(item.productId));
+      }
+      return parsed;
     } catch {
       return [];
     }
@@ -104,7 +136,9 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
     try {
-      const saved = sessionStorage.getItem(WISHLIST_STORAGE_KEY);
+      const saved =
+        localStorage.getItem(WISHLIST_STORAGE_KEY) ??
+        sessionStorage.getItem('poomagal_demo_wishlist_v1');
       return saved ? (JSON.parse(saved) as string[]) : [];
     } catch {
       return [];
@@ -122,7 +156,9 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
   }, []);
 
   useEffect(() => {
-    saveComboOffersToStorage(combos);
+    if (!isSupabaseConfigured) {
+      saveComboOffersToStorage(combos);
+    }
   }, [combos]);
 
   const activeCombos = useMemo(() => {
@@ -275,7 +311,21 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
     });
   }, [combos, products, reconcileCartItems]);
 
-  const saveComboOffer = useCallback((combo: ComboOffer) => {
+  const saveComboOffer = useCallback(async (combo: ComboOffer): Promise<ComboOffer> => {
+    if (isSupabaseConfigured) {
+      const saved = await adminSaveCombo(combo);
+      setCombos((prev) => {
+        const exists = prev.some((c) => c.id === saved.id || c.id === combo.id);
+        if (exists) {
+          return prev.map((c) =>
+            c.id === saved.id || c.id === combo.id ? saved : c
+          );
+        }
+        return [saved, ...prev];
+      });
+      return saved;
+    }
+
     setCombos((prev) => {
       const exists = prev.some((c) => c.id === combo.id);
       if (exists) {
@@ -283,23 +333,69 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       }
       return [combo, ...prev];
     });
+    return combo;
   }, []);
 
-  const toggleComboStatus = useCallback((comboId: string) => {
-    setCombos((prev) =>
-      prev.map((c) =>
-        c.id === comboId
-          ? {...c, active: !c.active, updatedAt: new Date().toISOString()}
-          : c
-      )
-    );
-  }, []);
+  const toggleComboStatus = useCallback(
+    async (comboId: string): Promise<void> => {
+      const target = combos.find((c) => c.id === comboId);
+      if (!target) {
+        throw new Error('Combo offer not found.');
+      }
+      const nextActive = !target.active;
+      if (isSupabaseConfigured) {
+        await adminToggleComboStatus(comboId, nextActive);
+      }
+      setCombos((prev) =>
+        prev.map((c) =>
+          c.id === comboId
+            ? {...c, active: nextActive, updatedAt: new Date().toISOString()}
+            : c
+        )
+      );
+    },
+    [combos]
+  );
 
-  const deleteComboOffer = useCallback((comboId: string) => {
+  const deleteComboOffer = useCallback(async (comboId: string): Promise<void> => {
+    if (isSupabaseConfigured) {
+      await adminDeleteCombo(comboId);
+    }
     setCombos((prev) => prev.filter((c) => c.id !== comboId));
   }, []);
 
+  const refreshCombos = useCallback(async (includeInactive = false) => {
+    if (!isSupabaseConfigured) return;
+    const sbCombos = await fetchCombos(includeInactive);
+    setCombos(sbCombos);
+  }, []);
+
   const refreshCatalog = useCallback(async () => {
+    if (isSupabaseConfigured) {
+      try {
+        const [sbProducts, sbCategories, sbCombos] = await Promise.all([
+          fetchProducts(false),
+          fetchCategories(false),
+          fetchCombos(false),
+        ]);
+        setProducts(sbProducts);
+        syncCartWithProducts(sbProducts);
+        if (sbCategories.length > 0) {
+          setCategories(sbCategories);
+          setCategoryTabs([
+            'All Ornaments',
+            ...sbCategories.map((c) => c.name),
+            'Latest Arrivals',
+          ]);
+        }
+        // Strictly use DB combos (never fall back to sample non-UUID combos)
+        setCombos(sbCombos);
+        return;
+      } catch {
+        // Fall through cleanly only if Supabase is unreachable
+      }
+    }
+
     try {
       const res = await fetch('/api/store', {cache: 'no-store'});
       if (!res.ok) return;
@@ -328,8 +424,134 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
     void refreshCatalog();
   }, [refreshCatalog]);
 
+  // Merge guest localStorage Cart & Wishlist into Supabase Postgres on user login
+  useEffect(() => {
+    if (!isSupabaseConfigured || !user?.id) return;
+    let active = true;
+    void (async () => {
+      try {
+        const [mergedCart, mergedWishlist] = await Promise.all([
+          mergeGuestCartWithDb(user.id, cart, products, combos),
+          mergeGuestWishlistWithDb(user.id, wishlistIds),
+        ]);
+        if (!active) return;
+        setCart(mergedCart);
+        setWishlistIds(mergedWishlist);
+      } catch {
+        // Preserve local state if sync fails
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // Sync strictly on authenticated user transition
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
   const validateCartWithServer = useCallback(async (): Promise<boolean> => {
     if (cart.length === 0) return true;
+
+    if (isSupabaseConfigured) {
+      try {
+        const [liveProducts, liveCombos] = await Promise.all([
+          fetchProducts(false),
+          fetchCombos(false),
+        ]);
+        setProducts(liveProducts);
+        setCombos(liveCombos);
+
+        const prodById = new Map(liveProducts.map((p) => [p.id, p]));
+        const comboById = new Map(liveCombos.map((c) => [c.id, c]));
+        const nextCart: CartItem[] = [];
+
+        for (const item of cart) {
+          if (item.itemType === 'combo') {
+            const combo = comboById.get(item.comboId ?? item.productId);
+            if (!combo || !combo.active) {
+              showToast(`Combo offer "${item.name}" is no longer available.`);
+              return false;
+            }
+            const pricing = calculateComboPricing(combo, liveProducts);
+            if (!pricing.isPurchasable) {
+              showToast(
+                `Combo "${combo.name}" has expired or an included ornament is out of stock.`
+              );
+              return false;
+            }
+            const maxComboStock =
+              typeof combo.stockQuantity === 'number' ? combo.stockQuantity : 15;
+            if (item.quantity > maxComboStock) {
+              showToast(
+                `Only ${maxComboStock} combo set(s) remaining for "${combo.name}".`
+              );
+              return false;
+            }
+            nextCart.push({
+              ...item,
+              productId: combo.id,
+              comboId: combo.id,
+              name: combo.name,
+              price: pricing.finalPrice,
+              originalPrice: pricing.individualTotal,
+              discountPercent: pricing.discountPercentEffective,
+              image: combo.image || pricing.resolvedItems[0]?.image || item.image,
+              comboItems: pricing.resolvedItems,
+              comboDiscountLabel: pricing.discountBadgeLabel,
+              comboSavingsPerUnit: pricing.discountAmount,
+            });
+          } else {
+            const prod = prodById.get(item.productId);
+            if (!prod || prod.status === 'inactive') {
+              showToast(`"${item.name}" is no longer available.`);
+              return false;
+            }
+            const available = Math.max(0, Math.floor(prod.stockQuantity ?? 0));
+            if (available <= 0 || item.quantity > available) {
+              showToast(
+                available <= 0
+                  ? `"${prod.name}" is currently out of stock.`
+                  : `Only ${available} unit(s) available for "${prod.name}".`
+              );
+              return false;
+            }
+            const variant =
+              prod.variants.find((v) => v.id === item.variantId) ?? prod.variants[0];
+            const unitPrice = Math.max(
+              1,
+              Math.round(prod.price + (variant?.priceDelta ?? 0))
+            );
+            const origPrice =
+              typeof prod.originalPrice === 'number' && prod.originalPrice > prod.price
+                ? Math.round(prod.originalPrice + (variant?.priceDelta ?? 0))
+                : undefined;
+            nextCart.push({
+              ...item,
+              slug: prod.slug,
+              name: prod.name,
+              price: unitPrice,
+              originalPrice: origPrice,
+              discountPercent: prod.discountPercent ?? 0,
+              image: prod.image,
+              variantId: variant?.id ?? item.variantId,
+              variantName: variant?.name ?? item.variantName,
+              swatchHex: variant?.swatchHex ?? item.swatchHex,
+              itemType: 'product',
+            });
+          }
+        }
+
+        setCart(nextCart);
+        return true;
+      } catch (err) {
+        showToast(
+          err instanceof Error
+            ? err.message
+            : 'Unable to validate shopping bag against inventory.'
+        );
+        return false;
+      }
+    }
+
     const productLines = cart.filter((c) => c.itemType !== 'combo');
     const comboLines = cart.filter((c) => c.itemType === 'combo');
 
@@ -375,7 +597,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
       // Ignore storage quota errors
     }
@@ -383,7 +605,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistIds));
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistIds));
     } catch {
       // Ignore storage quota errors
     }
@@ -496,6 +718,14 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
       });
 
       showToast(`Added ${liveProduct.name} to your bag`);
+      if (isSupabaseConfigured && user?.id) {
+        void upsertCartLineInDb(user.id, {
+          itemType: 'product',
+          productId: liveProduct.id,
+          variantId: selectedVariant.id,
+          quantity: existingQty + quantity,
+        }).catch(() => undefined);
+      }
       if (openDrawer) {
         setCartOpen(true);
       }
@@ -590,6 +820,14 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
           'en-IN'
         )})`
       );
+      if (isSupabaseConfigured && user?.id) {
+        void upsertCartLineInDb(user.id, {
+          itemType: 'combo',
+          productId: freshCombo.id,
+          variantId: 'combo-bundle',
+          quantity: existingQty + quantity,
+        }).catch(() => undefined);
+      }
       if (openDrawer) {
         setCartOpen(true);
       }
@@ -607,6 +845,9 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         (item) => !(item.productId === productId && item.variantId === variantId)
       )
     );
+    if (isSupabaseConfigured && user?.id) {
+      void removeCartLineInDb(user.id, productId, variantId).catch(() => undefined);
+    }
   };
 
   const updateQuantity = (
@@ -633,6 +874,14 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
             : item
         )
       );
+      if (isSupabaseConfigured && user?.id) {
+        void upsertCartLineInDb(user.id, {
+          itemType: 'combo',
+          productId,
+          variantId,
+          quantity: bounded,
+        }).catch(() => undefined);
+      }
       return;
     }
 
@@ -649,11 +898,22 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
           : item
       )
     );
+    if (isSupabaseConfigured && user?.id) {
+      void upsertCartLineInDb(user.id, {
+        itemType: 'product',
+        productId,
+        variantId,
+        quantity: bounded,
+      }).catch(() => undefined);
+    }
   };
 
   const clearCart = () => {
     setCart([]);
     setCouponCode(null);
+    if (isSupabaseConfigured && user?.id) {
+      void clearUserCartInDb(user.id).catch(() => undefined);
+    }
   };
 
   const applyCoupon = (rawCode: string): {ok: boolean; message: string} => {
@@ -693,8 +953,22 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
           ? `Removed ${productName ?? 'item'} from wishlist`
           : `Saved ${productName ?? 'item'} to wishlist`
       );
+      if (isSupabaseConfigured && user?.id) {
+        if (exists) {
+          void removeWishlistItemInDb(user.id, productId).catch(() => undefined);
+        } else {
+          void addWishlistItemInDb(user.id, productId).catch(() => undefined);
+        }
+      }
       return next;
     });
+  };
+
+  const moveWishlistToCart = async (product: ProductItem) => {
+    const res = await addToCart(product, product.variants[0]?.id, 1, true);
+    if (res.ok && isWishlisted(product.id)) {
+      toggleWishlist(product.id, product.name);
+    }
   };
 
   const isWishlisted = (productId: string) => wishlistIds.includes(productId);
@@ -747,6 +1021,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         saveComboOffer,
         toggleComboStatus,
         deleteComboOffer,
+        refreshCombos,
         refreshCatalog,
         validateCartWithServer,
         cart,
@@ -773,6 +1048,7 @@ export const StoreProvider: React.FC<{children: React.ReactNode}> = ({children})
         applyCoupon,
         removeCoupon,
         toggleWishlist,
+        moveWishlistToCart,
         isWishlisted,
         showToast,
       }}

@@ -188,6 +188,33 @@ export interface OrderSummaryInfo {
   finalOrderAmount: number;
 }
 
+export type FulfillmentStageKey =
+  | 'payment_received'
+  | 'order_packed'
+  | 'order_dispatched'
+  | 'order_delivered';
+
+export interface StageNotificationRecord {
+  statusName: string;
+  completedAt: string | null;
+  whatsappClickedAt: string | null;
+  whatsappClickCount: number;
+  adminConfirmedSentAt: string | null;
+  lastPhoneUsed: string | null;
+}
+
+export interface OrderFulfillmentInfo {
+  paymentReceivedAt: string | null;
+  packedAt: string | null;
+  dispatchedAt: string | null;
+  deliveredAt: string | null;
+  trackingNumber?: string | null;
+  courierName?: string | null;
+  receiptNumber?: string | null;
+  receiptGeneratedAt?: string | null;
+  notifications: Record<FulfillmentStageKey, StageNotificationRecord>;
+}
+
 export interface OrderRecord {
   id: string;
   isDemo?: boolean;
@@ -199,6 +226,7 @@ export interface OrderRecord {
   items: OrderItemSnapshot[];
   payment: OrderPaymentInfo;
   summary: OrderSummaryInfo;
+  fulfillment?: OrderFulfillmentInfo;
 }
 
 export interface OrderStatusHistoryRecord {

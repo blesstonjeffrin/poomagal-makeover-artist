@@ -1,6 +1,7 @@
 import {BrowserRouter, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import {MessageCircle} from 'lucide-react';
 import {StoreProvider} from './context/StoreContext';
+import {AuthProvider} from './context/AuthContext';
 import {BUSINESS_INFO} from './data/siteData';
 import {ScrollToTop} from './components/ScrollToTop';
 import {ScrollProgressBar} from './components/ScrollProgressBar';
@@ -19,6 +20,9 @@ import {CheckoutPage} from './pages/CheckoutPage';
 import {AboutPage} from './pages/AboutPage';
 import {GalleryPage} from './pages/GalleryPage';
 import {ContactPage} from './pages/ContactPage';
+import {LoginPage} from './pages/LoginPage';
+import {AccountPage} from './pages/AccountPage';
+import {TrackOrderPage} from './pages/TrackOrderPage';
 import {AdminLoginPage} from './pages/admin/AdminLoginPage';
 import {AdminDashboardPage} from './pages/admin/AdminDashboardPage';
 
@@ -30,7 +34,13 @@ function AppShell() {
     return (
       <Routes>
         <Route path="/admin" element={<AdminLoginPage />} />
+        <Route path="/admin/forgot-password" element={<AdminLoginPage />} />
+        <Route path="/admin/reset-password" element={<AdminLoginPage />} />
         <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+        <Route path="/admin/settings" element={<AdminDashboardPage />} />
+        <Route path="/admin/settings/profile" element={<AdminDashboardPage />} />
+        <Route path="/admin/settings/security" element={<AdminDashboardPage />} />
+        <Route path="/admin/settings/account" element={<AdminDashboardPage />} />
         <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
       </Routes>
     );
@@ -51,6 +61,12 @@ function AppShell() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<LoginPage />} />
+            <Route path="/reset-password" element={<LoginPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/track-order" element={<TrackOrderPage />} />
             <Route path="/services/*" element={<Navigate to="/shop" replace />} />
             <Route path="/book" element={<Navigate to="/shop?category=Bridal%20Collection" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
@@ -84,10 +100,12 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <StoreProvider>
-        <ScrollToTop />
-        <AppShell />
-      </StoreProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <ScrollToTop />
+          <AppShell />
+        </StoreProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

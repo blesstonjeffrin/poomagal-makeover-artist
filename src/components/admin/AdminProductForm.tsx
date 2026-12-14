@@ -12,6 +12,16 @@ import {
 import {ALL_CRAFT_STYLES} from '../../data/siteData';
 import {CategoryRecord, ProductItem} from '../../types';
 import {formatINR} from '../../hooks/usePageMeta';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {
+  adminCreateProduct,
+  adminUpdateProduct,
+  deleteProductImageFromStorage,
+} from '../../services/productService';
+import {
+  ImageOptimizationQueuePanel,
+  useImageOptimizationQueue,
+} from './ImageOptimizationQueue';
 
 interface AdminProductFormProps {
   mode: 'create' | 'edit';
@@ -20,27 +30,6 @@ interface AdminProductFormProps {
   onSuccess: (message: string) => void;
   onError: (message: string) => void;
   onCancel?: () => void;
-}
-
-function readFileAsBase64(
-  file: File
-): Promise<{filename: string; mimeType: string; dataBase64: string}> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') {
-        reject(new Error(`Unable to read ${file.name}`));
-        return;
-      }
-      resolve({
-        filename: file.name,
-        mimeType: file.type,
-        dataBase64: reader.result,
-      });
-    };
-    reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
-    reader.readAsDataURL(file);
-  });
 }
 
 export const AdminProductForm: React.FC<AdminProductFormProps> = ({
@@ -109,11 +98,40 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
   const [isNewArrival, setIsNewArrival] = useState<boolean>(
     initialProduct ? Boolean(initialProduct.isNewArrival) : true
   );
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const replaceIdxRef = useRef<number | null>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
+  const sessionUploadedUrlsRef = useRef<Set<string>>(new Set());
+  const pendingDeletedUrlsRef = useRef<Set<string>>(new Set());
+
+  const applyUploadedEntryToState = (url: string, replaceIndex?: number) => {
+    sessionUploadedUrlsRef.current.add(url);
+    setImages((prev) => {
+      if (typeof replaceIndex === 'number' && replaceIndex >= 0 && replaceIndex < prev.length) {
+        const oldUrl = prev[replaceIndex];
+        if (oldUrl && oldUrl !== url) {
+          if (sessionUploadedUrlsRef.current.has(oldUrl)) {
+            if (isSupabaseConfigured) {
+              void deleteProductImageFromStorage(oldUrl).catch(() => undefined);
+            }
+          } else {
+            pendingDeletedUrlsRef.current.add(oldUrl);
+          }
+        }
+        return prev.map((img, i) => (i === replaceIndex ? url : img));
+      }
+      return prev.includes(url) ? prev : [...prev, url];
+    });
+  };
+
+  const optimizationQueue = useImageOptimizationQueue({
+    onUploaded: (url, meta) => {
+      applyUploadedEntryToState(url, meta.replaceIndex);
+    },
+    onError,
+  });
+  const isUploading = optimizationQueue.hasUploading;
 
   const parsedOrig = Math.max(0, Number(originalPrice) || 0);
   const parsedDisc = Math.min(95, Math.max(0, Number(discountPercent) || 0));
@@ -139,38 +157,12 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
     setDiscountPercent(String(nextPct));
   };
 
-  const uploadFiles = async (fileList: FileList | null, replaceIndex?: number) => {
+  const uploadFiles = (fileList: FileList | null, replaceIndex?: number) => {
     if (!fileList || fileList.length === 0) return;
-    setUploading(true);
-    try {
-      const files = Array.from(fileList);
-      const encoded = await Promise.all(files.map(readFileAsBase64));
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({images: encoded}),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        urls?: string[];
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !Array.isArray(data.urls)) {
-        throw new Error(data.error ?? 'Failed to upload product photos.');
-      }
-
-      if (typeof replaceIndex === 'number' && data.urls[0]) {
-        setImages((prev) =>
-          prev.map((img, i) => (i === replaceIndex ? data.urls![0] : img))
-        );
-      } else {
-        setImages((prev) => [...prev, ...data.urls!]);
-      }
-    } catch (err) {
-      onError(err instanceof Error ? err.message : 'Image upload failed.');
-    } finally {
-      setUploading(false);
-    }
+    optimizationQueue.enqueueFiles(fileList, {
+      replaceIndex,
+      maxFiles: typeof replaceIndex === 'number' ? 1 : 8,
+    });
   };
 
   const handleSetPrimary = (idx: number) => {
@@ -183,6 +175,18 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
   };
 
   const handleRemoveImage = (idx: number) => {
+    const targetUrl = images[idx];
+    if (targetUrl) {
+      if (sessionUploadedUrlsRef.current.has(targetUrl)) {
+        // Newly uploaded unsaved image can be cleaned up right away
+        if (isSupabaseConfigured) {
+          void deleteProductImageFromStorage(targetUrl).catch(() => undefined);
+        }
+      } else {
+        // Existing live product image: defer Storage deletion until DB update succeeds
+        pendingDeletedUrlsRef.current.add(targetUrl);
+      }
+    }
     setImages((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -197,8 +201,8 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
       onError('Please enter a product description (at least 5 characters).');
       return;
     }
-    if (images.length === 0) {
-      onError('Please upload at least one jewellery photo before saving.');
+    if (optimizationQueue.hasOptimizing) {
+      onError('Please wait for image optimization to finish before saving.');
       return;
     }
     if (!Number.isFinite(parsedOrig) || parsedOrig < 1) {
@@ -212,45 +216,128 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
     }
 
     setSaving(true);
+    let savedName = name.trim();
     try {
-      const url =
-        mode === 'create'
-          ? '/api/admin/products'
-          : `/api/admin/products/${initialProduct?.id}`;
-      const method = mode === 'create' ? 'POST' : 'PUT';
-
-      const res = await fetch(url, {
-        method,
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          name: name.trim(),
-          subtitle: subtitle.trim(),
-          description: description.trim(),
-          category,
-          craftStyle,
-          images,
-          originalPrice: parsedOrig,
-          discountPercent: parsedDisc,
-          stockQuantity: parsedStock,
-          status,
-          featured,
-          isNewArrival,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        product?: ProductItem;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'Failed to save ornament.');
+      // Automatically upload any staged optimized images that haven't been manually uploaded yet
+      let finalImages = [...images];
+      if (optimizationQueue.readyCount > 0) {
+        const batch = await optimizationQueue.uploadAllReady();
+        if (batch.failedCount > 0) {
+          throw new Error(
+            'One or more optimized photos failed to upload. Please review the optimization queue before saving.'
+          );
+        }
+        for (const entry of batch.uploadedEntries) {
+          sessionUploadedUrlsRef.current.add(entry.url);
+          if (
+            typeof entry.replaceIndex === 'number' &&
+            entry.replaceIndex >= 0 &&
+            entry.replaceIndex < finalImages.length
+          ) {
+            const oldUrl = finalImages[entry.replaceIndex];
+            if (oldUrl && oldUrl !== entry.url && !sessionUploadedUrlsRef.current.has(oldUrl)) {
+              pendingDeletedUrlsRef.current.add(oldUrl);
+            }
+            finalImages = finalImages.map((img, i) =>
+              i === entry.replaceIndex ? entry.url : img
+            );
+          } else if (!finalImages.includes(entry.url)) {
+            finalImages.push(entry.url);
+          }
+        }
       }
+
+      if (finalImages.length === 0) {
+        throw new Error('Please upload at least one jewellery photo before saving.');
+      }
+
+      if (isSupabaseConfigured) {
+        if (mode === 'create') {
+          await adminCreateProduct({
+            name: name.trim(),
+            subtitle: subtitle.trim(),
+            description: description.trim(),
+            category,
+            craftStyle,
+            images: finalImages,
+            originalPrice: parsedOrig,
+            discountPercent: parsedDisc,
+            stockQuantity: parsedStock,
+            status,
+            featured,
+            isNewArrival,
+          });
+        } else if (initialProduct) {
+          await adminUpdateProduct(initialProduct.id, {
+            name: name.trim(),
+            subtitle: subtitle.trim(),
+            description: description.trim(),
+            category,
+            craftStyle,
+            images: finalImages,
+            originalPrice: parsedOrig,
+            discountPercent: parsedDisc,
+            stockQuantity: parsedStock,
+            status,
+            featured,
+            isNewArrival,
+          });
+        }
+      } else {
+        const url =
+          mode === 'create'
+            ? '/api/admin/products'
+            : `/api/admin/products/${initialProduct?.id}`;
+        const method = mode === 'create' ? 'POST' : 'PUT';
+
+        const res = await fetch(url, {
+          method,
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name: name.trim(),
+            subtitle: subtitle.trim(),
+            description: description.trim(),
+            category,
+            craftStyle,
+            images: finalImages,
+            originalPrice: parsedOrig,
+            discountPercent: parsedDisc,
+            stockQuantity: parsedStock,
+            status,
+            featured,
+            isNewArrival,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          product?: ProductItem;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error ?? 'Failed to save ornament.');
+        }
+        savedName = data.product?.name ?? savedName;
+      }
+
+      // Only delete replaced/removed original Storage photos AFTER DB save succeeds
+      if (isSupabaseConfigured && pendingDeletedUrlsRef.current.size > 0) {
+        const finalSet = new Set(finalImages);
+        const toDelete = Array.from(pendingDeletedUrlsRef.current).filter(
+          (oldUrl) => !finalSet.has(oldUrl)
+        );
+        pendingDeletedUrlsRef.current.clear();
+        for (const oldUrl of toDelete) {
+          void deleteProductImageFromStorage(oldUrl).catch(() => undefined);
+        }
+      }
+      sessionUploadedUrlsRef.current.clear();
 
       if (mode === 'create') {
         setName('');
         setSubtitle('');
         setDescription('');
         setImages([]);
+        optimizationQueue.clearQueue();
         setOriginalPrice('2500');
         setDiscountPercent('0');
         setStockQuantity('12');
@@ -261,8 +348,8 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
       onSuccess(
         mode === 'create'
-          ? `Added "${data.product?.name}" to storefront.`
-          : `Updated "${data.product?.name}".`
+          ? `Added "${savedName}" to storefront.`
+          : `Updated "${savedName}".`
       );
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Unable to save product.');
@@ -479,25 +566,41 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
                 <Upload className="w-5 h-5 text-[#064E3B]" />
               </span>
               <span className="text-xs font-semibold text-[#064E3B]">
-                {uploading
-                  ? 'Uploading jewellery photos...'
+                {isUploading
+                  ? 'Uploading optimized photos...'
+                  : optimizationQueue.hasOptimizing
+                  ? 'Optimizing selected photos...'
                   : 'Click to upload jewellery photos'}
               </span>
               <span className="text-[11px] text-[#77766F]">
-                Multiple JPG, PNG, or WEBP files (max 5 MB each)
+                Multiple JPG, PNG, or WEBP files · Images &gt; 5 MB auto-optimize below 5 MB
               </span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 multiple
-                disabled={uploading}
+                disabled={isUploading}
                 onChange={(e) => {
-                  void uploadFiles(e.target.files);
+                  uploadFiles(e.target.files);
                   e.target.value = '';
                 }}
                 className="sr-only"
               />
             </label>
+
+            <ImageOptimizationQueuePanel
+              items={optimizationQueue.items}
+              readyCount={optimizationQueue.readyCount}
+              hasUploading={isUploading}
+              onUploadOne={(id) => {
+                void optimizationQueue.uploadItemById(id);
+              }}
+              onUploadAll={() => {
+                void optimizationQueue.uploadAllReady();
+              }}
+              onRemove={optimizationQueue.removeItem}
+              onClearAll={optimizationQueue.clearQueue}
+            />
 
             <input
               ref={replaceInputRef}
@@ -507,7 +610,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
               onChange={(e) => {
                 const idx = replaceIdxRef.current;
                 if (idx !== null) {
-                  void uploadFiles(e.target.files, idx);
+                  uploadFiles(e.target.files, idx);
                 }
                 replaceIdxRef.current = null;
                 e.target.value = '';
@@ -693,7 +796,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
             )}
             <button
               type="submit"
-              disabled={saving || uploading}
+              disabled={saving || isUploading}
               className="flex-1 sm:flex-none px-7 py-3 rounded-lg bg-[#064E3B] hover:bg-[#022C22] text-[#FFFFFF] text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-2 border border-[#C6A15B]/45 transition-colors disabled:opacity-70 shadow-sm"
             >
               <Check className="w-4 h-4 text-[#C6A15B]" />

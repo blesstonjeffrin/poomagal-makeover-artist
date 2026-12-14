@@ -27,6 +27,11 @@ import {
   printOrderReceipt,
   printStructuredReport,
 } from '../../utils/exportReports';
+import {isSupabaseConfigured} from '../../lib/supabase';
+import {
+  adminGetStructuredReportSupabase,
+  adminSearchReceiptsSupabase,
+} from '../../services/adminService';
 
 const MONTH_OPTIONS = [
   {value: 1, label: 'January'},
@@ -85,6 +90,9 @@ export const AdminReceiptsReportsPanel: React.FC<
   const [activeType, setActiveType] = useState<ReportType>('receipt');
 
   useEffect(() => {
+    if (isSupabaseConfigured) {
+      return;
+    }
     fetch('/api/admin/demo-sales/status', {cache: 'no-store'})
       .then((r) => (r.ok ? r.json() : null))
       .then((d: {hasDemoData?: boolean} | null) => {
@@ -115,6 +123,19 @@ export const AdminReceiptsReportsPanel: React.FC<
     async (queryText: string) => {
       setSearchingReceipts(true);
       try {
+        if (isSupabaseConfigured && !demoMode) {
+          const list = await adminSearchReceiptsSupabase(queryText);
+          setMatchingOrders(list);
+          if (list.length > 0) {
+            setSelectedOrder((prev) =>
+              prev && list.some((o) => o.id === prev.id) ? prev : list[0]
+            );
+          } else {
+            setSelectedOrder(null);
+          }
+          return;
+        }
+
         const res = await fetch(
           `/api/admin/receipts/search?q=${encodeURIComponent(
             queryText.trim()
@@ -163,6 +184,30 @@ export const AdminReceiptsReportsPanel: React.FC<
       setActiveType(type);
       setLoadingReport(true);
       try {
+        if (isSupabaseConfigured && !demoMode) {
+          if (type === 'custom') {
+            if (!customStart || !customEnd) {
+              throw new Error('Please choose both Start Date and End Date.');
+            }
+            if (customStart > customEnd) {
+              throw new Error('Start Date must be on or before End Date.');
+            }
+          }
+          const sbData = await adminGetStructuredReportSupabase({
+            type,
+            date: dailyDate,
+            month: monthNum,
+            year: monthYear,
+            startDate: customStart,
+            endDate: customEnd,
+          });
+          setReportPreview(sbData);
+          if (action === 'pdf') downloadStructuredReportPdf(sbData);
+          if (action === 'csv') downloadStructuredReportCsv(sbData);
+          if (action === 'print') printStructuredReport(sbData);
+          return;
+        }
+
         const params = new URLSearchParams();
         params.set('type', type);
         if (demoMode) params.set('demo', 'true');

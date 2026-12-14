@@ -92,6 +92,16 @@ export const Footer: React.FC = () => {
                   Contact Us
                 </Link>
               </li>
+              <li>
+                <Link to="/track-order" className="hover:text-[#D4AF72] transition-colors">
+                  Track Order
+                </Link>
+              </li>
+              <li>
+                <Link to="/account" className="hover:text-[#D4AF72] transition-colors">
+                  My Account
+                </Link>
+              </li>
             </ul>
           </Reveal>
 

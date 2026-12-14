@@ -1,8 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Link, NavLink, useLocation} from 'react-router-dom';
-import {ChevronDown, Heart, Menu, Search, ShoppingBag, X} from 'lucide-react';
+import {ChevronDown, Heart, Menu, Search, ShoppingBag, User, X} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useStore} from '../context/StoreContext';
+import {useAuth} from '../hooks/useAuth';
 import {ASSETS, BUSINESS_INFO} from '../data/siteData';
 import {ImageWithFallback} from './ImageWithFallback';
 import {BrandLogo} from './BrandLogo';
@@ -25,6 +26,7 @@ export const Navbar: React.FC = () => {
   const [cartAnimKey, setCartAnimKey] = useState(0);
 
   const {products, cartCount, wishlistIds, setCartOpen, setSearchOpen} = useStore();
+  const {user} = useAuth();
   const prevCartCountRef = useRef(cartCount);
   const location = useLocation();
 
@@ -158,6 +160,15 @@ export const Navbar: React.FC = () => {
                   {wishlistIds.length}
                 </span>
               )}
+            </Link>
+
+            <Link
+              to={user ? '/account' : '/login'}
+              aria-label={user ? 'My customer account' : 'Customer sign in'}
+              title={user ? 'My Account' : 'Sign In'}
+              className="hidden sm:inline-flex w-10 h-10 items-center justify-center text-[#FAF8F2] hover:text-[#D4AF72] hover:bg-[#0B6B50]/60 transition-colors shrink-0"
+            >
+              <User className="w-[18px] h-[18px]" strokeWidth={1.6} />
             </Link>
 
             <button
@@ -460,6 +471,26 @@ export const Navbar: React.FC = () => {
                     <span className="text-sm tabular-nums text-[#242424]/70">
                       {cartCount}
                     </span>
+                  </NavLink>
+                  <NavLink
+                    to={user ? '/account' : '/login'}
+                    className={({isActive}) =>
+                      `py-3 px-2 text-base font-medium border-b border-[#D4AF72]/20 ${
+                        isActive ? 'text-[#064E3B] font-semibold' : 'text-[#242424]'
+                      }`
+                    }
+                  >
+                    {user ? 'My Account' : 'Customer Sign In'}
+                  </NavLink>
+                  <NavLink
+                    to="/track-order"
+                    className={({isActive}) =>
+                      `py-3 px-2 text-base font-medium border-b border-[#D4AF72]/20 ${
+                        isActive ? 'text-[#064E3B] font-semibold' : 'text-[#242424]'
+                      }`
+                    }
+                  >
+                    Track Order
                   </NavLink>
                 </nav>
 
